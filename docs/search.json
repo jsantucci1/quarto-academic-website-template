@@ -63,6 +63,55 @@
     "text": "A question to start with\nWhat makes an explanation useful to someone who hasn’t taken the same class? That’s something I’d like to practice here.\nBack to all posts"
   },
   {
+    "objectID": "final_project.html#question",
+    "href": "final_project.html#question",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Question",
+    "text": "Question\nDoes the sentiment of Barack Obama’s words track his vocal pitch and loudness across recorded speeches, after controlling for speaking pace?\nExpectation: I expected passages with more positive word sentiment to be delivered at a higher vocal pitch and greater loudness than somber, negative passages.\n\nData\nThe data are 50 paired 60-second audio clips and transcripts (obama_001 through obama_050), sampled systematically from official Obama White House recordings. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed from second 5 to second 65. These clips capture prepared and public remarks from one speaker, not public opinion.\n\n\nMethods\nTranscription and sentiment: I transcribed each 60-second clip with Whisper (tiny.en) and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip’s net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the 50 clips is 7.6% (ranging from 0.7% to 20.0%).\nAcoustics and regression: Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute."
+  },
+  {
+    "objectID": "final_project.html#pitch-finding",
+    "href": "final_project.html#pitch-finding",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Pitch finding",
+    "text": "Pitch finding\nHolding speech rate constant, net dictionary sentiment has a positive slope with median vocal pitch (270.42 Hz, standard error 143.47), but the relationship is not statistically significant at the 0.05 level (p = 0.066). Speech rate in words per minute is a statistically significant predictor (−0.564 Hz per word per minute, p = 0.009), and the model explains 34.3% of the variance in pitch.\n\nNet dictionary sentiment per word and median vocal pitch (Hz) across 50 one-minute clips."
+  },
+  {
+    "objectID": "final_project.html#loudness-finding",
+    "href": "final_project.html#loudness-finding",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Loudness finding",
+    "text": "Loudness finding\n\nNet dictionary sentiment shows no statistically significant relationship with mean loudness (slope 0.035, standard error 0.056, p = 0.538). Speech rate is also not statistically significant at the 0.05 level (−0.00015, p = 0.077), and the model explains 13.3% of the variance in loudness."
+  },
+  {
+    "objectID": "final_project.html#check-the-original-texts",
+    "href": "final_project.html#check-the-original-texts",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Check the original texts",
+    "text": "Check the original texts\nA useful negative example (obama_022, net rate −0.056, pitch 173.6 Hz): This clip comes from Obama’s Rose Garden statement on the Syria chemical weapons attack, using words like “horror,” “massacred,” “worst,” “victims,” “terrible,” “dead” and “murdered.” The somber subject matches a lower vocal pitch. Spot-checking also caught a Whisper error at the end (“sarin attack” transcribed as “assault attack”).\nA misleading positive extreme (obama_030, net rate +0.200, pitch 197.4 Hz): This clip captured an announcer’s introduction (“Ladies and gentlemen, the President of the United States…”) followed by repeated “Thank you” remarks over applause (only 25 words total and 75.0% pause time). Because “thank” is positive in Bing-Liu and total words were low, the sentiment rate spiked artificially high.\n\nLimits\nDictionary and windowing: Only 7.6% of words match the Bing-Liu dictionary, and the dictionary ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps selection consistent, but occasionally captures introductions and applause (obama_030 and obama_021).\nInference: Acoustic measurements reflect room acoustics and microphone gain alongside vocal delivery, and these regressions describe observational associations in 50 clips rather than causal effects.\n\n\nAnswer to the question\nWord sentiment does not significantly track vocal pitch (p = 0.066) or loudness (p = 0.538) at the 0.05 level once speaking pace is controlled for. Although extreme clips contrast sharply—ceremonial thanks sit nearly 24 Hz higher than the Syria chemical weapons address—speaking pace (p = 0.009) accounts for far more variation in pitch than word sentiment."
+  },
+  {
+    "objectID": "final_project.html#speaking-pace-tracks-vocal-pitch-more-closely-than-word-sentiment",
+    "href": "final_project.html#speaking-pace-tracks-vocal-pitch-more-closely-than-word-sentiment",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Speaking pace tracks vocal pitch more closely than word sentiment",
+    "text": "Speaking pace tracks vocal pitch more closely than word sentiment\nAcross 50 clips, words per minute strongly predicts median pitch (p = 0.009), whereas net dictionary sentiment does not reach statistical significance at the 0.05 level (p = 0.066).\n\nMedian vocal pitch (Hz) by speech rate (words per minute) across 50 one-minute clips."
+  },
+  {
+    "objectID": "final_project.html#supporting-results",
+    "href": "final_project.html#supporting-results",
+    "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
+    "section": "Supporting results",
+    "text": "Supporting results\n\n\n\nClips with fewer spoken words per minute show slightly higher RMS amplitude due to applause breaks (p = 0.077).\n\n\n\nPause percentage averages 20.1% across clips, reaching 75.0% in ceremonial clip obama_030.\n\n\n\nDictionary coverage averages 7.6% per clip and reaches 20.0% in obama_030.\n\n\n\nSources: 50 audio recordings sampled from the Obama White House Archives (data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with the Bing-Liu dictionary."
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Notes & reflections",
+    "section": "",
+    "text": "A notebook for things I’m learning, questions I haven’t answered yet, and observations I want to keep.\n\n\n\n\n\n\n\n\n\nA place to keep my questions\n\n\nWhy I’m starting this notebook, and what I hope to put in it.\n\n\n\n\n\nSep 21, 2026\n\n\n\n\n\n\n\nWhat a chart can tell me\n\n\nA reflection on choosing a scale, naming a variable, and asking a better question.\n\n\n\n\n\nSep 18, 2026\n\n\n\n\n\nNo matching items"
+  },
+  {
     "objectID": "career.html",
     "href": "career.html",
     "title": "Profession & Career",
@@ -89,13 +138,6 @@
     "title": "Profession & Career",
     "section": "Skills I’m Building",
     "text": "Skills I’m Building\nEmpirical Research: Formulating testable hypotheses and evaluating theoretical limitations of research questions.\nData: Developing data visualizations in R to clarify complex statistics and identifying limitations within specific datasets.\nAdvocacy: Partnering on collaborative projects to bring attention to important public issues in order to bridge ideological divides."
-  },
-  {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Notes & reflections",
-    "section": "",
-    "text": "A notebook for things I’m learning, questions I haven’t answered yet, and observations I want to keep.\n\n\n\n\n\n\n\n\n\nA place to keep my questions\n\n\nWhy I’m starting this notebook, and what I hope to put in it.\n\n\n\n\n\nSep 21, 2026\n\n\n\n\n\n\n\nWhat a chart can tell me\n\n\nA reflection on choosing a scale, naming a variable, and asking a better question.\n\n\n\n\n\nSep 18, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "index.html",
@@ -142,29 +184,50 @@
   {
     "objectID": "research_poster.html#question",
     "href": "research_poster.html#question",
-    "title": "[Your project question]",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
     "section": "Question",
-    "text": "Question\n[State one question that both sentiment and topics help answer.]\n\nData\n[Name the source, date range, selection rule, number of documents, and what one row represents.]\n\n\nMethods\nSentiment: [Name your dictionary. Explain that you summed matched values within each document and averaged document scores by group. Report coverage.]\nTopics: [State your preprocessing, chosen k and why, and how many documents retained words for modeling. Explain that you checked keywords against original texts.]"
+    "text": "Question\nIn Obama’s speeches, do clips with more positive wording have a higher median pitch and greater loudness than clips with less positive wording, controlling for speech rate?\nExpectation: I expected positive clips to sound higher and louder. I treat pitch and loudness as vocal intensity, not as direct evidence of emotion.\n\nData\nThe data are [N] clips of one speaker, President Obama, from the G. Robert Vincent Voice Library at MSU. Each clip has its audio and its transcript, and that pair is one observation. I took every 12th recording in the listing order and skipped any with other speakers, noise, or no download. Each clip is the same 60 seconds (second 5 to second 65), converted to a 16,000 Hz mono WAV. The recordings date from [earliest year] to [latest year].\n\n\nMethods\nText: Whisper (tiny.en) transcribed each clip, and I corrected [number] obvious errors after replaying the audio. I scored each transcript with the Bing-Liu dictionary by adding up matched word values and dividing by the word count, giving a net sentiment score per word. About [coverage]% of words matched the dictionary.\nAudio: I measured median pitch (F0, in Hz) with analyze(), mean loudness (RMS) with getRMS(), and pause share with segment(), using the settings from class.\nTest: A linear regression of pitch, and then of RMS, on net sentiment per word, controlling for words per minute."
   },
   {
-    "objectID": "research_poster.html#sentiment-finding",
-    "href": "research_poster.html#sentiment-finding",
-    "title": "[Your project question]",
-    "section": "Sentiment finding",
-    "text": "Sentiment finding\n[State one finding from your sentiment figure.]\n\n[Caption: identify the corpus, groups, and what the bars measure.]"
+    "objectID": "research_poster.html#loudness-finding",
+    "href": "research_poster.html#loudness-finding",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "section": "Loudness finding",
+    "text": "Loudness finding\n[State one finding: the coefficient for net sentiment on RMS, its direction, and whether it supports the expectation.]\n\nEach dot is one of [N] clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is mean RMS amplitude, a measure of loudness."
   },
   {
-    "objectID": "research_poster.html#topic-finding",
-    "href": "research_poster.html#topic-finding",
-    "title": "[Your project question]",
-    "section": "Topic finding",
-    "text": "Topic finding\n[State one finding using the topic labels you developed from words and texts.]\n\n[Caption: identify the modeled corpus, k, and what the bars measure.]"
+    "objectID": "research_poster.html#what-the-models-show",
+    "href": "research_poster.html#what-the-models-show",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "section": "What the models show",
+    "text": "What the models show\nFor pitch, each 0.1 increase in net sentiment per word goes with a change of [X] Hz, holding speech rate fixed. For loudness, the same increase goes with a change of [Y] in RMS. [Say whether either pattern is clear or close to zero, and how many clips it rests on.]"
   },
   {
     "objectID": "research_poster.html#check-the-original-texts",
     "href": "research_poster.html#check-the-original-texts",
-    "title": "[Your project question]",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
     "section": "Check the original texts",
-    "text": "Check the original texts\nSentiment: [Quote a short passage with its document ID or source link. Explain whether its score captures the wording.]\nTopics: [Give keywords and a short passage that support one label. Include an ambiguous example.]\n\nLimits\nSentiment: [Describe a concrete mismatch or context the dictionary misses.]\nTopics: [Describe a mixed theme, sensitivity to a choice, or limitation of your labels.]\n\n\nAnswer to the question\n[Connect the two findings. State what this corpus can and cannot establish.]"
+    "text": "Check the original texts\n\nA useful example (clip [ID], net score [X]):\n\n“[Paste one or two sentences from the corrected transcript, with the counted words marked.]”\n\n[Say whether the score fits the wording, and name the words that carry it.]\nA misleading example (clip [ID], net score [X]):\n\n“[Paste a passage the dictionary misreads, with the counted words marked.]”\n\n[Explain the mistake, for example a negative word inside a hopeful sentence, or negation.]\nA transcript check: [Describe one Whisper error you caught by replaying the audio and how you corrected it.]\n\nLimits\nText: The dictionary scores word choice, not tone or meaning, and only about [coverage]% of words match. It misses sarcasm, quotations, and who a word is about.\nAudio and sample: The sample is [N] clips of one speaker, so the results describe these clips, not all of his speech. Speeches are often scripted, which may keep delivery steady whatever the words say. Pitch estimates are noisy, and recording quality differs across years.\n\n\nAnswer to the question\n[Connect the findings: did sentiment predict pitch, loudness, both, or neither? State what this sample can and cannot show. Do not claim cause or emotion.]"
+  },
+  {
+    "objectID": "research_poster.html#does-positive-wording-sound-higher",
+    "href": "research_poster.html#does-positive-wording-sound-higher",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "section": "Does positive wording sound higher?",
+    "text": "Does positive wording sound higher?\n[One sentence that states the pitch result with a number, for example the size of the pitch change per 0.1 of net sentiment, and whether it is clear.]\n\nEach dot is one of [N] Obama clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is median pitch in Hz."
+  },
+  {
+    "objectID": "research_poster.html#what-a-scored-clip-looks-like",
+    "href": "research_poster.html#what-a-scored-clip-looks-like",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "section": "What a scored clip looks like",
+    "text": "What a scored clip looks like\nClip [ID] ([date], [title]) has a net sentiment of [X] per word, a median pitch of [X] Hz, and a mean RMS of [X]. The dictionary counted the shaded words: [green for positive, red for negative]. [Say where this clip falls on the pitch figure, for example: it is the dot at the far right.]\n\n“[Paste 3–5 sentences (about 60–80 words) from the corrected transcript, with every counted word marked.]”\n\n[One sentence on how this text produced its score, and whether the score matches how the passage reads.]"
+  },
+  {
+    "objectID": "research_poster.html#supporting-results",
+    "href": "research_poster.html#supporting-results",
+    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "section": "Supporting results",
+    "text": "Supporting results\n\n\n\nHow much of each transcript the dictionary scores. Coverage averages [coverage]% (range [low]–[high]%).\n\n\n\nPause share against sentiment. [One sentence on whether more positive clips pause more or less.]\n\n\n\nPitch against speech rate, the variable controlled for in the models. [One sentence on the pattern.]"
   }
 ]
