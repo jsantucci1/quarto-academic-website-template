@@ -31,6 +31,8 @@ h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
 .small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
 @media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
+code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
+
 </style>
 
 ::: {.poster}
@@ -41,12 +43,12 @@ Does the sentiment of Barack Obama's words track his vocal pitch and loudness ac
 *Expectation:* I expected passages with more positive word sentiment to be delivered at a higher vocal pitch and greater loudness than somber, negative passages.
 
 ### Data
-The data are 50 paired 60-second audio clips and transcripts (`obama_001` through `obama_050`), sampled systematically from official Obama White House recordings. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed from second 5 to second 65. These clips capture prepared and public remarks from one speaker, not public opinion.
+The data are 50 paired 60-second audio clips and transcripts (obama_001 through obama_050), sampled systematically from official Obama White House recordings. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed from second 5 to second 65. These clips capture prepared and public remarks from one speaker, not public opinion.
 
 ### Methods
-**Transcription and sentiment:** I transcribed each 60-second clip with Whisper (`tiny.en`), spot-checked transcripts against audio (correcting `"assault attack"` to `"sarin attack"` in `obama_022`), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the 50 clips is 7.7% (ranging from 0.7% to 20.0%).
+**Transcription and sentiment:** I transcribed each 60-second clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting "assault attack" to "sarin attack" in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the 50 clips is 7.7% (ranging from 0.7% to 20.0%).
 
-**Acoustics and regression:** Using `tuneR` and `soundgen`, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
+**Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
 :::
 
 ::: {.column-two}
@@ -65,12 +67,12 @@ Net dictionary sentiment shows no statistically significant relationship with me
 
 ::: {.column-three}
 ## Check the original texts
-**A useful negative example (`obama_025`, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
+**A useful negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
 
-**A misleading positive extreme (`obama_030`, net rate +0.200, pitch 197.4 Hz):** This clip captured an announcer's introduction ("Ladies and gentlemen, the President of the United States...") followed by repeated "Thank you" remarks over applause (only 25 words total and 75.0% pause time). Because "thank" is positive in Bing-Liu and total words were low, the sentiment rate spiked artificially high.
+**A misleading positive extreme (obama_030, net rate +0.200, pitch 197.4 Hz):** This clip captured an announcer's introduction ("Ladies and gentlemen, the President of the United States...") followed by repeated "Thank you" remarks over applause (only 25 words total and 75.0% pause time). Because "thank" is positive in Bing-Liu and total words were low, the sentiment rate spiked artificially high.
 
 ### Limits
-**Dictionary and windowing:** Only 7.7% of words match the Bing-Liu dictionary, and the dictionary ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps selection consistent, but occasionally captures introductions and applause (`obama_030` and `obama_021`).
+**Dictionary and windowing:** Only 7.7% of words match the Bing-Liu dictionary, and the dictionary ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps selection consistent, but occasionally captures introductions and applause (obama_030 and obama_021).
 
 **Inference:** Acoustic measurements reflect room acoustics and microphone gain alongside vocal delivery, and these regressions describe observational associations in 50 clips rather than causal effects.
 
@@ -100,17 +102,17 @@ Clips with fewer spoken words per minute show slightly higher RMS amplitude due 
 ::: {.cell-item}
 ![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
 
-Pause percentage averages 20.1% across clips, reaching 75.0% in ceremonial clip `obama_030`.
+Pause percentage averages 20.1% across clips, reaching 75.0% in ceremonial clip obama_030.
 :::
 
 ::: {.cell-item}
 ![](outputs/coverage_sentiment_plot.png){fig-alt="Scatter plot of dictionary coverage and net sentiment per word across 50 clips."}
 
-Dictionary coverage averages 7.7% per clip and reaches 20.0% in `obama_030`.
+Dictionary coverage averages 7.7% per clip and reaches 20.0% in obama_030.
 :::
 :::
 
 ::: {.small-source}
-**Sources:** 50 audio recordings sampled from the Obama White House Archives (`data/sources.csv`). Transcribed with `audio.whisper` (`tiny.en`), and scored with the Bing-Liu dictionary.
+**Sources:** 50 audio recordings sampled from the Obama White House Archives (data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with the Bing-Liu dictionary.
 :::
 :::
