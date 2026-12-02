@@ -1,0 +1,150 @@
+---
+title: "Does the Sentiment of Obama’s Words Match How He Sounds?"
+subtitle: "Final Project Showcase · [presentation date]"
+author: "Juliana Santucci · POLS 4130 · Fall 2026"
+format:
+  html:
+    page-layout: custom
+    embed-resources: true
+    toc: false
+    theme: flatly
+---
+
+<style>
+body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box; background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
+#quarto-content { max-width: 100%; }
+#title-block-header { border-bottom: 6px solid #c92a3d; margin-bottom: 30px; }
+h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
+.subtitle { font-size: 24px; }
+.poster { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 36px; font-size: 21px; line-height: 1.4; }
+.poster h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.poster h3 { font-size: 23px; color: #17233b; }
+.poster ul { padding-left: 22px; }
+.poster .cell { margin: 12px 0; }
+.poster img, .support img, .hero img { width: 100%; height: auto; display: block; }
+.hero { margin: 30px 0; font-size: 21px; line-height: 1.4; }
+.hero h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.hero img { max-width: 1100px; margin: 0 auto; }
+.support { margin-top: 30px; font-size: 19px; line-height: 1.4; }
+.support h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
+.pos { background: #d5ecd4; padding: 0 3px; border-radius: 3px; }
+.neg { background: #f6d3d3; padding: 0 3px; border-radius: 3px; }
+blockquote { border-left: 5px solid #c92a3d; margin: 12px 0; padding: 4px 0 4px 16px; font-size: 20px; }
+@media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
+</style>
+
+::: {.poster}
+::: {.column-one}
+## Question
+
+In Obama’s speeches, do clips with more positive wording have a higher median pitch and greater loudness than clips with less positive wording, controlling for speech rate?
+
+*Expectation:* I expected positive clips to sound higher and louder. I treat pitch and loudness as vocal intensity, not as direct evidence of emotion.
+
+### Data
+
+The data are [N] clips of one speaker, President Obama, from the G. Robert Vincent Voice Library at MSU. Each clip has its audio and its transcript, and that pair is one observation. I took every 12th recording in the listing order and skipped any with other speakers, noise, or no download. Each clip is the same 60 seconds (second 5 to second 65), converted to a 16,000 Hz mono WAV. The recordings date from [earliest year] to [latest year].
+
+### Methods
+
+**Text:** Whisper (tiny.en) transcribed each clip, and I corrected [number] obvious errors after replaying the audio. I scored each transcript with the Bing-Liu dictionary by adding up matched word values and dividing by the word count, giving a net sentiment score per word. About [coverage]% of words matched the dictionary.
+
+**Audio:** I measured median pitch (F0, in Hz) with analyze(), mean loudness (RMS) with getRMS(), and pause share with segment(), using the settings from class.
+
+**Test:** A linear regression of pitch, and then of RMS, on net sentiment per word, controlling for words per minute.
+:::
+
+::: {.column-two}
+## Loudness finding
+
+[State one finding: the coefficient for net sentiment on RMS, its direction, and whether it supports the expectation.]
+
+![](outputs/rms_sentiment.png){fig-alt="Mean RMS amplitude against net dictionary sentiment per word, one dot per clip."}
+
+Each dot is one of [N] clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is mean RMS amplitude, a measure of loudness.
+
+## What the models show
+
+For pitch, each 0.1 increase in net sentiment per word goes with a change of [X] Hz, holding speech rate fixed. For loudness, the same increase goes with a change of [Y] in RMS. [Say whether either pattern is clear or close to zero, and how many clips it rests on.]
+:::
+
+::: {.column-three}
+## Check the original texts
+
+<!-- Mark counted words with Pandoc spans: [great]{.pos} for a positive word, [crisis]{.neg} for a negative word. -->
+
+**A useful example (clip [ID], net score [X]):**
+
+> “[Paste one or two sentences from the corrected transcript, with the counted words marked.]”
+
+[Say whether the score fits the wording, and name the words that carry it.]
+
+**A misleading example (clip [ID], net score [X]):**
+
+> “[Paste a passage the dictionary misreads, with the counted words marked.]”
+
+[Explain the mistake, for example a negative word inside a hopeful sentence, or negation.]
+
+**A transcript check:** [Describe one Whisper error you caught by replaying the audio and how you corrected it.]
+
+### Limits
+
+**Text:** The dictionary scores word choice, not tone or meaning, and only about [coverage]% of words match. It misses sarcasm, quotations, and who a word is about.
+
+**Audio and sample:** The sample is [N] clips of one speaker, so the results describe these clips, not all of his speech. Speeches are often scripted, which may keep delivery steady whatever the words say. Pitch estimates are noisy, and recording quality differs across years.
+
+### Answer to the question
+
+[Connect the findings: did sentiment predict pitch, loudness, both, or neither? State what this sample can and cannot show. Do not claim cause or emotion.]
+:::
+:::
+
+::: {.hero}
+## Does positive wording sound higher?
+
+[One sentence that states the pitch result with a number, for example the size of the pitch change per 0.1 of net sentiment, and whether it is clear.]
+
+![](outputs/pitch_sentiment.png){fig-alt="Median pitch in Hz against net dictionary sentiment per word, one dot per clip."}
+
+Each dot is one of [N] Obama clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is median pitch in Hz.
+:::
+
+::: {.hero}
+## What a scored clip looks like
+
+Clip [ID] ([date], [title]) has a net sentiment of [X] per word, a median pitch of [X] Hz, and a mean RMS of [X]. The dictionary counted the shaded words: [green for positive, red for negative]. [Say where this clip falls on the pitch figure, for example: it is the dot at the far right.]
+
+> “[Paste 3–5 sentences (about 60–80 words) from the corrected transcript, with every counted word marked.]”
+
+[One sentence on how this text produced its score, and whether the score matches how the passage reads.]
+:::
+
+::: {.support}
+## Supporting results
+
+::: {.support-grid}
+::: {.cell-item}
+![](outputs/coverage.png){fig-alt="Histogram of the share of words matched by the dictionary in each clip."}
+
+How much of each transcript the dictionary scores. Coverage averages [coverage]% (range [low]–[high]%).
+:::
+
+::: {.cell-item}
+![](outputs/pause_sentiment.png){fig-alt="Internal pause share against net dictionary sentiment per word, one dot per clip."}
+
+Pause share against sentiment. [One sentence on whether more positive clips pause more or less.]
+:::
+
+::: {.cell-item}
+![](outputs/speed_pitch.png){fig-alt="Median pitch in Hz against words per minute, one dot per clip."}
+
+Pitch against speech rate, the variable controlled for in the models. [One sentence on the pattern.]
+:::
+:::
+:::
+
+::: {.small-source}
+**Sources:** G. Robert Vincent Voice Library, MSU Libraries, *U.S. Presidential Audio Recordings* (<https://lib.msu.edu/vvl/presidentialaudio>), accessed [date]; [N] recordings selected by taking every 12th item in the listing order. Dictionary: Hu and Liu (2004), *Mining and summarizing customer reviews*. Transcripts generated with audio.whisper (tiny.en) and checked by hand.
+:::
