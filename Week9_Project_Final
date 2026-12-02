@@ -1,0 +1,448 @@
+## POLS 4130 | WEEK 9 | TEXT ANALYSIS PROJECT (FINAL, CONSOLIDATED)
+# Open Week9_R.Rproj. Run one block at a time with Cmd/Ctrl + Enter, IN ORDER.
+# Running from W9-1 to W9-8 recreates the figures used on the poster
+# (the word cloud is exported by hand; see W9-4B).
+#
+# ONE-TIME SETUP: run only if these packages are missing.
+#install.packages(c("dplyr", "stringr", "tidytext", "ggplot2",
+#                   "textstem", "topicmodels", "reshape2",
+#                   "wordcloud", "slider"))
+#
+# My question: Is negative tone in Trump's 2019 posts concentrated in conflict
+#   themes (impeachment, the Russia probe, the media) rather than policy and
+#   diplomacy themes, and does it shift over the year?
+# Data source and dates: Trump account posts, Jan-Dec 2019 (4,469 posts)
+# One document is: one post
+# My selection rule: all 2019 posts with text; retweets already excluded
+# What sentiment will tell me: tone (net dictionary score) within each theme
+# What topics will add: the themes (LDA, k = 3) that tone is compared across
+
+
+# W9-1 | CHOOSE AND READ ONE CORPUS -------------------------------------
+library(dplyr)
+comments <- read.csv("data/trump_tweets_2019.csv", colClasses = "character")
+nrow(comments)
+comments$text[1:3]
+count(comments, issue)
+# EXPECT: 4,469 rows and 12 months. issue is month here, not a model topic.
+
+library(stringr)
+comments$text <- str_squish(comments$text)
+comments <- filter(comments, !is.na(text), text != "")
+
+comments$id <- as.character(seq_len(nrow(comments)))
+nrow(comments)
+# EXPECT: still 4,469 posts.
+
+
+# W9-2 | SENTIMENT: MATCH WORDS AND SCORE DOCUMENTS ----------------------
+library(tidytext)
+tokens <- unnest_tokens(comments, word, text)
+dictionary <- read.csv("data/bing_liu_dictionary.csv")
+head(dictionary)
+
+scored_tokens <- left_join(tokens, dictionary, by = "word")
+document_scores <- scored_tokens |>
+  group_by(id) |>
+  summarise(net = sum(value, na.rm = TRUE),
+            words = n(),
+            matched = sum(!is.na(value)))
+document_scores$coverage <- document_scores$matched / document_scores$words
+results <- left_join(comments, document_scores, by = "id")
+select(results, id, net, words, matched, coverage) |> head()
+
+sentiment_results <- filter(results, !is.na(net))
+nrow(comments) - nrow(sentiment_results)
+# EXPECT: 0 posts with no tokens.
+
+
+# W9-3 | CHECK TEXTS AND PLOT SENTIMENT ---------------------------------
+inspect_id <- comments$id[1]
+filter(results, id == inspect_id) |> select(id, text, net, matched, coverage)
+filter(scored_tokens, id == inspect_id, !is.na(value)) |> select(word, value)
+
+issue_summary <- sentiment_results |>
+  group_by(issue) |>
+  summarise(documents = n(),
+            mean_net = mean(net),
+            mean_words = mean(words),
+            mean_coverage = mean(coverage))
+issue_summary
+
+library(ggplot2)
+# Also the "sentiment over time" chart: issue is the month.
+sentiment_plot <- ggplot(issue_summary, aes(x = mean_net, y = issue)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Mean net dictionary score per document", y = NULL,
+       title = "Dictionary sentiment by month, 2019") +
+  theme_minimal(base_size = 16)
+sentiment_plot
+# Finding: every month is slightly positive except March (-0.13).
+# Limitation: only about 10% of words match the dictionary.
+
+
+# W9-3B | NEGATION: LOOK BACK TWO WORDS (adapted from Week 7 W7B-5) -------
+negators <- c("not", "no", "never")
+
+rule_tokens <- scored_tokens |>
+  group_by(id) |>
+  mutate(previous_word = lag(word),
+         two_words_back = lag(word, 2)) |>
+  ungroup()
+
+rule_tokens <- rule_tokens |>
+  mutate(negated = previous_word %in% negators | two_words_back %in% negators,
+         value_neg = if_else(negated, -value, value))
+
+negation_scores <- rule_tokens |>
+  group_by(id) |>
+  summarise(baseline_net = sum(value, na.rm = TRUE),
+            negation_net = sum(value_neg, na.rm = TRUE))
+
+negation_summary <- tibble(
+  method = c("Basic", "Negation addressed"),
+  mean_score = c(mean(negation_scores$baseline_net),
+                 mean(negation_scores$negation_net))
+)
+negation_summary
+
+negation_plot <- ggplot(negation_summary,
+                        aes(x = method, y = mean_score, fill = method)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = round(mean_score, 3)), vjust = -0.5) +
+  scale_x_discrete(limits = negation_summary$method) +
+  scale_fill_manual(values = c("Basic" = "#4477AA",
+                               "Negation addressed" = "#EE8844"),
+                    guide = "none") +
+  labs(title = "Average sentiment before and after negation",
+       x = NULL, y = "Mean net sentiment score") +
+  theme_minimal(base_size = 16)
+negation_plot
+
+# Posts whose score the negation rule changed, with their text:
+changed <- filter(negation_scores, baseline_net != negation_net)
+nrow(changed)
+changed_examples <- left_join(head(changed, 5), comments, by = "id")
+select(changed_examples, id, text, baseline_net, negation_net)
+# Limitation: the rule only looks back two words (see "not only good but excellent").
+
+
+# W9-3C | TARGET SENTIMENT (adapted from Week 7 W7B-6) ------------------
+# Same four-word window for three targets; only the target word changes.
+filter(tokens, word == "democrats") |> nrow()
+filter(tokens, word == "media") |> nrow()
+filter(tokens, word == "china") |> nrow()
+
+library(slider)
+target_window <- 4
+
+# --- Target 1: democrats ---
+rule_tokens <- mutate(rule_tokens, is_target = word == "democrats")
+rule_tokens <- rule_tokens |>
+  group_by(id) |>
+  mutate(near_target = slide_lgl(is_target, any,
+                                 .before = target_window,
+                                 .after = target_window)) |>
+  ungroup()
+democrats_scores <- rule_tokens |>
+  filter(near_target) |>
+  group_by(id) |>
+  summarise(target_net = sum(value_neg, na.rm = TRUE))
+democrats_scores <- left_join(democrats_scores, negation_scores, by = "id")
+
+# --- Target 2: media ---
+rule_tokens <- mutate(rule_tokens, is_target = word == "media")
+rule_tokens <- rule_tokens |>
+  group_by(id) |>
+  mutate(near_target = slide_lgl(is_target, any,
+                                 .before = target_window,
+                                 .after = target_window)) |>
+  ungroup()
+media_scores <- rule_tokens |>
+  filter(near_target) |>
+  group_by(id) |>
+  summarise(target_net = sum(value_neg, na.rm = TRUE))
+media_scores <- left_join(media_scores, negation_scores, by = "id")
+
+# --- Target 3: china ---
+rule_tokens <- mutate(rule_tokens, is_target = word == "china")
+rule_tokens <- rule_tokens |>
+  group_by(id) |>
+  mutate(near_target = slide_lgl(is_target, any,
+                                 .before = target_window,
+                                 .after = target_window)) |>
+  ungroup()
+china_scores <- rule_tokens |>
+  filter(near_target) |>
+  group_by(id) |>
+  summarise(target_net = sum(value_neg, na.rm = TRUE))
+china_scores <- left_join(china_scores, negation_scores, by = "id")
+
+target_compare <- tibble(
+  target = c("democrats", "media", "china"),
+  posts = c(nrow(democrats_scores), nrow(media_scores), nrow(china_scores)),
+  mean_score = c(mean(democrats_scores$target_net),
+                 mean(media_scores$target_net),
+                 mean(china_scores$target_net)),
+  whole_post_mean = c(mean(democrats_scores$negation_net),
+                      mean(media_scores$negation_net),
+                      mean(china_scores$negation_net))
+)
+target_compare
+# EXPECT: democrats 483 posts (-0.319), media 228 (-0.842), china 190 (0.111).
+
+target_plot <- ggplot(target_compare,
+                      aes(x = mean_score, y = reorder(target, mean_score))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Mean net score within 4 words of target", y = NULL,
+       title = "Target sentiment (negation addressed)") +
+  theme_minimal(base_size = 16)
+target_plot
+# Limitation: tone NEAR a mention is not necessarily tone ABOUT it.
+# Targets match only the exact words "democrats", "media" and "china".
+
+
+# W9-4 | TOPICS: PREPARE THE WORD COUNTS --------------------------------
+topic_tokens <- unnest_tokens(comments, word, text, strip_numeric = TRUE)
+library(textstem)
+topic_tokens <- mutate(topic_tokens, lemma = lemmatize_words(word))
+
+topic_stopwords <- filter(stop_words, lexicon == "SMART")$word
+extra_stopwords <- ""
+content_words <- filter(topic_tokens,
+                        !word %in% topic_stopwords,
+                        !lemma %in% c(topic_stopwords, extra_stopwords))
+count(content_words, lemma, sort = TRUE) |> head(10)
+
+word_counts <- count(content_words, id, lemma)
+dtm <- cast_dtm(word_counts, id, lemma, n)
+dim(dtm)
+nrow(comments) - nrow(dtm)
+# EXPECT: 4,441 DTM rows; 28 posts have no retained words. Report this.
+
+
+# W9-4B | FREQUENCY: BAR CHART AND WORD CLOUD (Week 7 W7A-3, W7A-5) -------
+lemma_counts <- count(content_words, lemma, sort = TRUE)
+top_lemmas <- slice_head(lemma_counts, n = 15)
+
+freq_plot <- ggplot(top_lemmas, aes(x = n, y = reorder(lemma, n))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Word occurrences", y = NULL, title = "Most frequent words") +
+  theme_minimal(base_size = 16)
+freq_plot
+
+library(wordcloud)
+wordcloud(words = lemma_counts$lemma, freq = lemma_counts$n, min.freq = 105)
+# If R says "figure margins too large", enlarge the Plots pane and rerun.
+# Save it by hand: Plots > Export > Save as Image > outputs/wordcloud.png
+# (create the outputs folder first by running the first line of W9-8).
+
+
+# W9-5 | FIT TOPICS AND LOOK AT THEIR WORDS ------------------------------
+library(topicmodels)
+k <- 3
+model <- LDA(dtm, k = k, method = "Gibbs", control = list(seed = 4130))
+
+library(reshape2)
+word_topics <- tidy(model, matrix = "beta")
+top_words <- word_topics |>
+  group_by(topic) |>
+  slice_max(beta, n = 6, with_ties = FALSE) |>
+  ungroup()
+print(top_words, n = 6 * k)
+# Why I chose this k: with k = 2, the endorsement/border posts and the
+# diplomacy/economy posts merge into one general "great country" topic.
+# With k = 4, the endorsement/border group splits further, but I could only
+# support three themes with example posts, so I kept k = 3.
+
+
+# W9-5B | COMPARE OTHER k (Week 8 W8B-1) ---------------------------------
+# Change comparison_k to 2 or 4, run the block, read the plot.
+# This does NOT change `model` (the k = 3 fit used everywhere else).
+comparison_k <- 2
+model_compare <- LDA(dtm, k = comparison_k, method = "Gibbs",
+                     control = list(seed = 4130))
+comparison_words <- tidy(model_compare, matrix = "beta") |>
+  group_by(topic) |>
+  slice_max(beta, n = 6, with_ties = FALSE) |>
+  ungroup()
+print(comparison_words, n = 6 * comparison_k)
+
+comparison_plot <- ggplot(comparison_words, aes(x = beta, y = reorder(term, beta))) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ topic, scales = "free_y") +
+  labs(x = "Word probability within this topic", y = NULL,
+       title = paste("Top words with", comparison_k, "topics")) +
+  theme_minimal(base_size = 16)
+comparison_plot
+
+
+# W9-6 | READ DOCUMENTS AND NAME THE TOPICS -----------------------------
+document_topics <- tidy(model, matrix = "gamma")
+document_topics <- rename(document_topics, id = document, weight = gamma)
+document_topics <- left_join(document_topics, comments, by = "id")
+
+# Top 3 posts for every topic. READ THE FULL TEXTS before labeling.
+examples_all <- document_topics |>
+  group_by(topic) |>
+  slice_max(weight, n = 3, with_ties = FALSE) |>
+  ungroup()
+select(examples_all, topic, id, weight)
+examples_all$text[1:3]   # topic 1
+examples_all$text[4:6]   # topic 2
+examples_all$text[7:9]   # topic 3
+
+topic_labels <- tibble(
+  topic = 1:k,
+  label = c("Endorsements, border & jobs",
+            "Impeachment, Russia probe & media attacks",
+            "Diplomacy, trade & economy")
+)
+topic_labels
+# Evidence: topic 1: 4127, 4304 (endorsements), 435 (border; ambiguous).
+# topic 2: 3588 (impeachment "Scam"), 1069 (media); 3997 is mostly a quotation.
+# topic 3: 3938 (Federal Reserve meeting; 3939 is the same post), 321 (North Korea).
+
+labeled_words <- left_join(top_words, topic_labels, by = "topic")
+word_plot <- ggplot(labeled_words, aes(x = beta, y = reorder(term, beta))) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ label, scales = "free_y") +
+  labs(x = "Word probability within this topic", y = NULL,
+       title = "Top words by topic") +
+  theme_minimal(base_size = 16)
+word_plot
+
+
+# W9-7 | PLOT THE OVERALL TOPIC RESULT ---------------------------------
+# Average weights are nearly flat (about .333 each), so each post is also
+# counted once, under its largest topic (as in Week 8, W8A-8.1).
+topic_summary <- document_topics |>
+  group_by(topic) |>
+  summarise(mean_weight = mean(weight))
+topic_summary <- left_join(topic_summary, topic_labels, by = "topic")
+topic_summary
+
+largest_topics <- document_topics |>
+  group_by(id) |>
+  slice_max(weight, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+dominant_counts <- count(largest_topics, topic) |>
+  mutate(share = n / sum(n)) |>
+  left_join(topic_labels, by = "topic")
+dominant_counts
+# EXPECT: shares about .356, .368, .276.
+
+topic_plot <- ggplot(dominant_counts, aes(x = share, y = reorder(label, share))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Share of posts whose strongest topic is this one", y = NULL,
+       title = "Themes in the modeled corpus") +
+  theme_minimal(base_size = 16)
+topic_plot
+# Limitation: the model sees only word counts; 28 posts had no retained words.
+
+
+# W9-7B | SENTIMENT BY TOPIC ---------------------------------------------
+topic_sentiment <- largest_topics |>
+  select(id, topic) |>
+  left_join(select(sentiment_results, id, net), by = "id") |>
+  group_by(topic) |>
+  summarise(mean_net = mean(net)) |>
+  left_join(topic_labels, by = "topic")
+topic_sentiment
+# EXPECT: about +0.80, -0.84, +0.99.
+
+topic_sent_plot <- ggplot(topic_sentiment,
+                          aes(x = mean_net, y = reorder(label, mean_net))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Mean net dictionary score", y = NULL, title = "Sentiment by topic") +
+  theme_minimal(base_size = 16)
+topic_sent_plot
+# Limitation: partly circular. Topic keywords such as "fake" and "bad" (negative)
+# or "great" and "good" (positive) are also dictionary words.
+
+
+# W9-7C | THEME BY MONTH: SHARE AND TONE ----------------------------------
+topic_share_month <- count(largest_topics, issue, topic) |>
+  group_by(issue) |>
+  mutate(share = n / sum(n)) |>
+  ungroup() |>
+  left_join(topic_labels, by = "topic")
+print(topic_share_month, n = 36)
+
+share_month_plot <- ggplot(topic_share_month, aes(x = share, y = issue)) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ label) +
+  labs(x = "Share of the month's posts", y = NULL,
+       title = "Theme share by month, 2019") +
+  theme_minimal(base_size = 14)
+share_month_plot
+
+topic_month <- largest_topics |>
+  select(id, topic, issue) |>
+  left_join(select(sentiment_results, id, net), by = "id") |>
+  group_by(topic, issue) |>
+  summarise(posts = n(), mean_net = mean(net)) |>
+  ungroup() |>
+  left_join(topic_labels, by = "topic")
+print(topic_month, n = 36)
+min(topic_month$posts)   # smallest theme-month group (EXPECT: 51)
+
+topic_month_plot <- ggplot(topic_month, aes(x = mean_net, y = issue)) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ label) +
+  labs(x = "Mean net dictionary score", y = NULL,
+       title = "Sentiment by theme and month, 2019") +
+  theme_minimal(base_size = 14)
+topic_month_plot
+
+
+# W9-7D | EVIDENCE CHECK ---------------------------------------------------
+# Most negative March posts in the impeachment/media theme
+# (adapted from W8A-6 reading top documents and W9-3 inspecting matched words).
+march_neg <- largest_topics |>
+  filter(topic == 2, issue == "2019-03") |>
+  left_join(select(sentiment_results, id, net), by = "id") |>
+  arrange(net) |>
+  head(3)
+select(march_neg, id, net)
+march_neg$text
+filter(scored_tokens, id == "675", !is.na(value)) |> select(word, value)
+filter(scored_tokens, id == "607", !is.na(value)) |> select(word, value)
+filter(negation_scores, id == "675")
+filter(rule_tokens, id == "675", negated) |> select(word, value, value_neg)
+# 675: useful (corrupt, fake, enemy); "No Collusion" flipped from -1 to +1.
+# 607: misleading (most scored words come from a quotation about McCain).
+# These are among the most extreme posts, not typical ones.
+
+
+# W9-8 | SAVE YOUR POSTER FIGURES ---------------------------------------
+dir.create("outputs", showWarnings = FALSE)
+ggsave("outputs/word_freq.png", freq_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/sentiment.png", sentiment_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/sentiment_negation.png", negation_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/sentiment_target.png", target_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/topics.png", topic_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/topic_sentiment.png", topic_sent_plot + theme_minimal(base_size = 18),
+       width = 10, height = 6, dpi = 150)
+ggsave("outputs/topic_words.png",
+       word_plot + facet_wrap(~ label, ncol = 1, scales = "free_y") +
+         theme_minimal(base_size = 18),
+       width = 10, height = 9, dpi = 150)
+ggsave("outputs/topic_share_month.png",
+       share_month_plot + facet_wrap(~ label, ncol = 1) +
+         theme_minimal(base_size = 18),
+       width = 10, height = 9, dpi = 150)
+ggsave("outputs/topic_sentiment_month.png",
+       topic_month_plot + facet_wrap(~ label, ncol = 1) +
+         theme_minimal(base_size = 18),
+       width = 10, height = 12, dpi = 150)
+# EXPECT in Files > outputs: nine PNGs from this block, plus wordcloud.png
+# exported by hand (Plots > Export > Save as Image).
+#
+# NEXT: render research_poster.qmd, then publish following README.md.

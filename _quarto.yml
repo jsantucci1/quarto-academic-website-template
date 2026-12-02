@@ -30,7 +30,9 @@ website:
       - text: Travel
         href: travel.qmd 
       - text: Project 
-        href: research_poster.qmd
+        href: research_poster.qmd 
+      - text: Final Project 
+        href: final_project.qmd
       
         
   
