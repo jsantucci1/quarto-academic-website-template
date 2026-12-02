@@ -1,6 +1,6 @@
 ---
-title: "Does the Sentiment of Obama’s Words Match How He Sounds?"
-subtitle: "Final Project Showcase · [presentation date]"
+title: "Is negative tone in Trump's 2019 posts concentrated in conflict themes, and does it shift over the year?"
+subtitle: "Text Analysis Project Showcase · November 3, 2026"
 author: "Juliana Santucci · POLS 4130 · Fall 2026"
 format:
   html:
@@ -29,9 +29,6 @@ h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .support h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
 .support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
 .small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
-.pos { background: #d5ecd4; padding: 0 3px; border-radius: 3px; }
-.neg { background: #f6d3d3; padding: 0 3px; border-radius: 3px; }
-blockquote { border-left: 5px solid #c92a3d; margin: 12px 0; padding: 4px 0 4px 16px; font-size: 20px; }
 @media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
 </style>
 
@@ -39,86 +36,72 @@ blockquote { border-left: 5px solid #c92a3d; margin: 12px 0; padding: 4px 0 4px 
 ::: {.column-one}
 ## Question
 
-In Obama’s speeches, do clips with more positive wording have a higher median pitch and greater loudness than clips with less positive wording, controlling for speech rate?
+Is negative tone in Trump's 2019 posts concentrated in conflict themes (impeachment, the Russia probe, the media) rather than policy and diplomacy themes, and does it shift over the year?
 
-*Expectation:* I expected positive clips to sound higher and louder. I treat pitch and loudness as vocal intensity, not as direct evidence of emotion.
+*Expectation:* negativity is concentrated in the conflict theme, with endorsements and diplomacy staying positive.
 
 ### Data
 
-The data are [N] clips of one speaker, President Obama, from the G. Robert Vincent Voice Library at MSU. Each clip has its audio and its transcript, and that pair is one observation. I took every 12th recording in the listing order and skipped any with other speakers, noise, or no download. Each clip is the same 60 seconds (second 5 to second 65), converted to a 16,000 Hz mono WAV. The recordings date from [earliest year] to [latest year].
+4,469 posts from one account, January–December 2019; one row is one post. Retweets, records without text and one duplicate were removed. These are one account's messages, not public opinion.
 
 ### Methods
 
-**Text:** Whisper (tiny.en) transcribed each clip, and I corrected [number] obvious errors after replaying the audio. I scored each transcript with the Bing-Liu dictionary by adding up matched word values and dividing by the word count, giving a net sentiment score per word. About [coverage]% of words matched the dictionary.
+**Sentiment:** Bing-Liu dictionary (+1/−1; 6,556 words), summed per post. About 9–13% of words match. A two-word lookback handles negation; target tone uses a four-word window.
 
-**Audio:** I measured median pitch (F0, in Hz) with analyze(), mean loudness (RMS) with getRMS(), and pause share with segment(), using the settings from class.
-
-**Test:** A linear regression of pitch, and then of RMS, on net sentiment per word, controlling for words per minute.
+**Topics:** LDA, k = 3 (Gibbs, seed 4130), lemmatized words, stopwords removed. 4,441 posts modeled; 28 had no retained words. k = 2 merged endorsements/border with diplomacy/economy; k = 4 split endorsements/border further, but I could support only three themes with original posts.
 :::
 
 ::: {.column-two}
-## Loudness finding
+## Topic finding
 
-[State one finding: the coefficient for net sentiment on RMS, its direction, and whether it supports the expectation.]
+Three themes, labeled from keywords and original posts: impeachment/Russia/media (36.8% of posts by strongest topic), endorsements/border/jobs (35.6%) and diplomacy/trade/economy (27.6%).
 
-![](outputs/rms_sentiment.png){fig-alt="Mean RMS amplitude against net dictionary sentiment per word, one dot per clip."}
+![](outputs/topic_words.png){fig-alt="Top six words for each of three topics, with labels."}
 
-Each dot is one of [N] clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is mean RMS amplitude, a measure of loudness.
+Top words per topic (LDA, k = 3, 4,441 modeled posts). Bars show word probability within a topic.
 
-## What the models show
+![](outputs/topic_share_month.png){fig-alt="Share of each month's posts by theme, 2019."}
 
-For pitch, each 0.1 increase in net sentiment per word goes with a change of [X] Hz, holding speech rate fixed. For loudness, the same increase goes with a change of [Y] in RMS. [Say whether either pattern is clear or close to zero, and how many clips it rests on.]
+The impeachment/media theme grows from about 25–31% of posts in early and mid-year months to about 44% in September–December.
+
+## Sentiment finding
+
+![](outputs/topic_sentiment_month.png){fig-alt="Mean net dictionary score by topic and month, 2019."}
+
+The impeachment/media theme is negative in all 12 months (−0.36 in November to −1.39 in March). The other two themes are positive in all 12. March was the only negative month overall (−0.13), consistent with that theme being largest and most negative then.
 :::
 
 ::: {.column-three}
 ## Check the original texts
 
-<!-- Mark counted words with Pandoc spans: [great]{.pos} for a positive word, [crisis]{.neg} for a negative word. -->
+**Sentiment, useful (post 675, net −7):** about the media and the Russia probe. "Corrupt," "fake" and "enemy" capture real hostility; "collusion" names the allegation, so the score overstates strength. Negation correctly flipped "No Collusion" (to −5).
 
-**A useful example (clip [ID], net score [X]):**
+**Sentiment, misleading (post 607, net −6):** most scored words ("dark," "stain," "worse") come from a quotation about John McCain, not the media.
 
-> “[Paste one or two sentences from the corrected transcript, with the counted words marked.]”
+**Topics:** *Endorsements/border:* 4127 (endorsement) and 435 (border; mixes two ideas). *Impeachment/media:* 3588 ("Scam") and 1069 (media). *Diplomacy/economy:* 3938 (Federal Reserve meeting) and 321 (North Korea summit).
 
-[Say whether the score fits the wording, and name the words that carry it.]
-
-**A misleading example (clip [ID], net score [X]):**
-
-> “[Paste a passage the dictionary misreads, with the counted words marked.]”
-
-[Explain the mistake, for example a negative word inside a hopeful sentence, or negation.]
-
-**A transcript check:** [Describe one Whisper error you caught by replaying the audio and how you corrected it.]
+These are top-weighted or most extreme posts, not typical ones.
 
 ### Limits
 
-**Text:** The dictionary scores word choice, not tone or meaning, and only about [coverage]% of words match. It misses sarcasm, quotations, and who a word is about.
+**Sentiment:** About 10% of words match; the dictionary misses sarcasm, quotations and who a word is about. Negation and target windows are crude, and window tone is near, not about, a mention.
 
-**Audio and sample:** The sample is [N] clips of one speaker, so the results describe these clips, not all of his speech. Speeches are often scripted, which may keep delivery steady whatever the words say. Pitch estimates are noisy, and recording quality differs across years.
+**Topics:** Topic 3 is loose, k is a judgment call, and the tone gap is partly circular: "fake" and "bad" are keywords of the negative topic.
 
 ### Answer to the question
 
-[Connect the findings: did sentiment predict pitch, loudness, both, or neither? State what this sample can and cannot show. Do not claim cause or emotion.]
+Negative tone is concentrated, not evenly spread. Impeachment, Russia and media posts are negative in every month; endorsement/border and diplomacy/economy posts are positive in every month. The negative theme grows in the fall while becoming less negative. This describes how a dictionary scores one account's posts, not the president's beliefs, public reaction or why the pattern changes.
 :::
 :::
 
 ::: {.hero}
-## Does positive wording sound higher?
+## Where is the negative tone?
 
-[One sentence that states the pitch result with a number, for example the size of the pitch change per 0.1 of net sentiment, and whether it is clear.]
+Negative tone is concentrated in one theme: impeachment/Russia/media averages −0.84 per post, while endorsements/border (+0.80) and diplomacy/economy (+0.99) are positive.
 
-![](outputs/pitch_sentiment.png){fig-alt="Median pitch in Hz against net dictionary sentiment per word, one dot per clip."}
+![](outputs/topic_sentiment.png){fig-alt="Mean net dictionary score by topic."}
 
-Each dot is one of [N] Obama clips. The horizontal axis is net dictionary sentiment per word, and the vertical axis is median pitch in Hz.
-:::
-
-::: {.hero}
-## What a scored clip looks like
-
-Clip [ID] ([date], [title]) has a net sentiment of [X] per word, a median pitch of [X] Hz, and a mean RMS of [X]. The dictionary counted the shaded words: [green for positive, red for negative]. [Say where this clip falls on the pitch figure, for example: it is the dot at the far right.]
-
-> “[Paste 3–5 sentences (about 60–80 words) from the corrected transcript, with every counted word marked.]”
-
-[One sentence on how this text produced its score, and whether the score matches how the passage reads.]
+Mean net dictionary score per post, by strongest topic (4,441 modeled posts, 2019).
 :::
 
 ::: {.support}
@@ -126,25 +109,43 @@ Clip [ID] ([date], [title]) has a net sentiment of [X] per word, a median pitch 
 
 ::: {.support-grid}
 ::: {.cell-item}
-![](outputs/coverage.png){fig-alt="Histogram of the share of words matched by the dictionary in each clip."}
+![](outputs/word_freq.png){fig-alt="Bar chart of the 15 most frequent lemmas."}
 
-How much of each transcript the dictionary scores. Coverage averages [coverage]% (range [low]–[high]%).
+Most frequent words: "great" (1,105), "democrat" (663), "president" (596).
 :::
 
 ::: {.cell-item}
-![](outputs/pause_sentiment.png){fig-alt="Internal pause share against net dictionary sentiment per word, one dot per clip."}
+![](outputs/wordcloud.png){fig-alt="Word cloud of frequent lemmas."}
 
-Pause share against sentiment. [One sentence on whether more positive clips pause more or less.]
+Word size shows frequency, not tone.
 :::
 
 ::: {.cell-item}
-![](outputs/speed_pitch.png){fig-alt="Median pitch in Hz against words per minute, one dot per clip."}
+![](outputs/sentiment.png){fig-alt="Mean net dictionary score by month, 2019."}
 
-Pitch against speech rate, the variable controlled for in the models. [One sentence on the pattern.]
+All posts, by month: every month is slightly positive except March (−0.13).
+:::
+
+::: {.cell-item}
+![](outputs/sentiment_negation.png){fig-alt="Mean net score before and after negation handling."}
+
+Handling negation raised the mean from 0.252 to 0.299 (312 posts changed).
+:::
+
+::: {.cell-item}
+![](outputs/sentiment_target.png){fig-alt="Mean net score near media, democrats and china."}
+
+Tone within four words of a target: media −0.84, Democrats −0.32, China +0.11.
+:::
+
+::: {.cell-item}
+![](outputs/topics.png){fig-alt="Share of posts whose strongest topic is each theme."}
+
+Share of modeled posts whose largest topic is each theme.
 :::
 :::
 :::
 
 ::: {.small-source}
-**Sources:** G. Robert Vincent Voice Library, MSU Libraries, *U.S. Presidential Audio Recordings* (<https://lib.msu.edu/vvl/presidentialaudio>), accessed [date]; [N] recordings selected by taking every 12th item in the listing order. Dictionary: Hu and Liu (2004), *Mining and summarizing customer reviews*. Transcripts generated with audio.whisper (tiny.en) and checked by hand.
+**Sources:** Mark Huang, *Complete Trump Tweets Archive* (<https://github.com/MarkHershey/CompleteTrumpTweetsArchive>, commit 0de31782d856523e0fce5022a993781caf317d9f), 2019 records prepared by the course. Dictionary: Hu and Liu (2004), *Mining and summarizing customer reviews*, via tidytext.
 :::
