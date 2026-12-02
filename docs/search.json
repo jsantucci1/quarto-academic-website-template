@@ -102,7 +102,7 @@
     "href": "final_project.html#supporting-results",
     "title": "Does the sentiment of Barack Obama’s words track his vocal pitch and loudness?",
     "section": "Supporting results",
-    "text": "Supporting results\n\n\n\nClips with fewer spoken words per minute show slightly higher RMS amplitude due to applause breaks (p = 0.079).\n\n\n\nPause percentage averages 20.1% across clips, reaching 75.0% in ceremonial clip obama_030.\n\n\n\nDictionary coverage averages 7.7% per clip and reaches 20.0% in obama_030.\n\n\n\nSources: 50 audio recordings sampled from the Obama White House Archives (data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with the Bing-Liu dictionary."
+    "text": "Supporting results\n\n\n\nClips with fewer spoken words per minute show slightly higher RMS amplitude due to applause breaks (p = 0.079).\n\n\n\nPause percentage averages 20.1% across clips, reaching 75.0% in ceremonial clip obama_030.\n\n\n\nDictionary coverage averages 7.7% per clip and reaches 20.0% in obama_030.\n\n\n\nSources: 50 audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu’s (2004) Bing-Liu sentiment dictionary."
   },
   {
     "objectID": "blog.html",
@@ -184,9 +184,9 @@
   {
     "objectID": "research_poster.html#question",
     "href": "research_poster.html#question",
-    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
     "section": "Question",
-    "text": "Question\nIn Obama’s speeches, do clips with more positive wording have a higher median pitch and greater loudness than clips with less positive wording, controlling for speech rate?\nExpectation: I expected positive clips to sound higher and louder. I treat pitch and loudness as vocal intensity, not as direct evidence of emotion.\n\nData\nThe data are [N] clips of one speaker, President Obama, from the G. Robert Vincent Voice Library at MSU. Each clip has its audio and its transcript, and that pair is one observation. I took every 12th recording in the listing order and skipped any with other speakers, noise, or no download. Each clip is the same 60 seconds (second 5 to second 65), converted to a 16,000 Hz mono WAV. The recordings date from [earliest year] to [latest year].\n\n\nMethods\nText: Whisper (tiny.en) transcribed each clip, and I corrected [number] obvious errors after replaying the audio. I scored each transcript with the Bing-Liu dictionary by adding up matched word values and dividing by the word count, giving a net sentiment score per word. About [coverage]% of words matched the dictionary.\nAudio: I measured median pitch (F0, in Hz) with analyze(), mean loudness (RMS) with getRMS(), and pause share with segment(), using the settings from class.\nTest: A linear regression of pitch, and then of RMS, on net sentiment per word, controlling for words per minute."
+    "text": "Question\nIs negative tone in Trump’s 2019 posts concentrated in conflict themes (impeachment, the Russia probe, the media) rather than policy and diplomacy themes, and does it shift over the year?\nExpectation: negativity is concentrated in the conflict theme, with endorsements and diplomacy staying positive.\n\nData\n4,469 posts from one account, January–December 2019; one row is one post. Retweets, records without text and one duplicate were removed. These are one account’s messages, not public opinion.\n\n\nMethods\nSentiment: Bing-Liu dictionary (+1/−1; 6,556 words), summed per post. About 9–13% of words match. A two-word lookback handles negation; target tone uses a four-word window.\nTopics: LDA, k = 3 (Gibbs, seed 4130), lemmatized words, stopwords removed. 4,441 posts modeled; 28 had no retained words. k = 2 merged endorsements/border with diplomacy/economy; k = 4 split endorsements/border further, but I could support only three themes with original posts."
   },
   {
     "objectID": "research_poster.html#loudness-finding",
@@ -205,9 +205,9 @@
   {
     "objectID": "research_poster.html#check-the-original-texts",
     "href": "research_poster.html#check-the-original-texts",
-    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
     "section": "Check the original texts",
-    "text": "Check the original texts\n\nA useful example (clip [ID], net score [X]):\n\n“[Paste one or two sentences from the corrected transcript, with the counted words marked.]”\n\n[Say whether the score fits the wording, and name the words that carry it.]\nA misleading example (clip [ID], net score [X]):\n\n“[Paste a passage the dictionary misreads, with the counted words marked.]”\n\n[Explain the mistake, for example a negative word inside a hopeful sentence, or negation.]\nA transcript check: [Describe one Whisper error you caught by replaying the audio and how you corrected it.]\n\nLimits\nText: The dictionary scores word choice, not tone or meaning, and only about [coverage]% of words match. It misses sarcasm, quotations, and who a word is about.\nAudio and sample: The sample is [N] clips of one speaker, so the results describe these clips, not all of his speech. Speeches are often scripted, which may keep delivery steady whatever the words say. Pitch estimates are noisy, and recording quality differs across years.\n\n\nAnswer to the question\n[Connect the findings: did sentiment predict pitch, loudness, both, or neither? State what this sample can and cannot show. Do not claim cause or emotion.]"
+    "text": "Check the original texts\nSentiment, useful (post 675, net −7): about the media and the Russia probe. “Corrupt,” “fake” and “enemy” capture real hostility; “collusion” names the allegation, so the score overstates strength. Negation correctly flipped “No Collusion” (to −5).\nSentiment, misleading (post 607, net −6): most scored words (“dark,” “stain,” “worse”) come from a quotation about John McCain, not the media.\nTopics: Endorsements/border: 4127 (endorsement) and 435 (border; mixes two ideas). Impeachment/media: 3588 (“Scam”) and 1069 (media). Diplomacy/economy: 3938 (Federal Reserve meeting) and 321 (North Korea summit).\nThese are top-weighted or most extreme posts, not typical ones.\n\nLimits\nSentiment: About 10% of words match; the dictionary misses sarcasm, quotations and who a word is about. Negation and target windows are crude, and window tone is near, not about, a mention.\nTopics: Topic 3 is loose, k is a judgment call, and the tone gap is partly circular: “fake” and “bad” are keywords of the negative topic.\n\n\nAnswer to the question\nNegative tone is concentrated, not evenly spread. Impeachment, Russia and media posts are negative in every month; endorsement/border and diplomacy/economy posts are positive in every month. The negative theme grows in the fall while becoming less negative. This describes how a dictionary scores one account’s posts, not the president’s beliefs, public reaction or why the pattern changes."
   },
   {
     "objectID": "research_poster.html#does-positive-wording-sound-higher",
@@ -226,8 +226,29 @@
   {
     "objectID": "research_poster.html#supporting-results",
     "href": "research_poster.html#supporting-results",
-    "title": "Does the Sentiment of Obama’s Words Match How He Sounds?",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
     "section": "Supporting results",
-    "text": "Supporting results\n\n\n\nHow much of each transcript the dictionary scores. Coverage averages [coverage]% (range [low]–[high]%).\n\n\n\nPause share against sentiment. [One sentence on whether more positive clips pause more or less.]\n\n\n\nPitch against speech rate, the variable controlled for in the models. [One sentence on the pattern.]"
+    "text": "Supporting results\n\n\n\nMost frequent words: “great” (1,105), “democrat” (663), “president” (596).\n\n\n\nWord size shows frequency, not tone.\n\n\n\nAll posts, by month: every month is slightly positive except March (−0.13).\n\n\n\nHandling negation raised the mean from 0.252 to 0.299 (312 posts changed).\n\n\n\nTone within four words of a target: media −0.84, Democrats −0.32, China +0.11.\n\n\n\nShare of modeled posts whose largest topic is each theme."
+  },
+  {
+    "objectID": "research_poster.html#topic-finding",
+    "href": "research_poster.html#topic-finding",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
+    "section": "Topic finding",
+    "text": "Topic finding\nThree themes, labeled from keywords and original posts: impeachment/Russia/media (36.8% of posts by strongest topic), endorsements/border/jobs (35.6%) and diplomacy/trade/economy (27.6%).\n\nTop words per topic (LDA, k = 3, 4,441 modeled posts). Bars show word probability within a topic.\n\nThe impeachment/media theme grows from about 25–31% of posts in early and mid-year months to about 44% in September–December."
+  },
+  {
+    "objectID": "research_poster.html#sentiment-finding",
+    "href": "research_poster.html#sentiment-finding",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
+    "section": "Sentiment finding",
+    "text": "Sentiment finding\n\nThe impeachment/media theme is negative in all 12 months (−0.36 in November to −1.39 in March). The other two themes are positive in all 12. March was the only negative month overall (−0.13), consistent with that theme being largest and most negative then."
+  },
+  {
+    "objectID": "research_poster.html#where-is-the-negative-tone",
+    "href": "research_poster.html#where-is-the-negative-tone",
+    "title": "Is negative tone in Trump’s 2019 posts concentrated in conflict themes, and does it shift over the year?",
+    "section": "Where is the negative tone?",
+    "text": "Where is the negative tone?\nNegative tone is concentrated in one theme: impeachment/Russia/media averages −0.84 per post, while endorsements/border (+0.80) and diplomacy/economy (+0.99) are positive.\n\nMean net dictionary score per post, by strongest topic (4,441 modeled posts, 2019)."
   }
 ]
