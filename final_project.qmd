@@ -1,3 +1,4 @@
+
 ---
 title: "Does the sentiment of Barack Obama's words track his vocal pitch and loudness?"
 subtitle: "Speech and Audio Analysis Showcase · December 2026"
@@ -110,7 +111,7 @@ Net dictionary sentiment shows no statistically significant relationship with me
 ### Limits
 **Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and the dictionary ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps selection consistent, but occasionally captures introductions and applause (obama_030 and obama_021).
 
-**Measurement:** Some clips have median pitch above 250 Hz, well above this speaker's typical range, which may reflect applause or other voices rather than Obama alone. Acoustic measurements also reflect room acoustics and microphone gain.
+**Measurement:** The three highest median pitches (obama_040, obama_014 and obama_019, about 260 to 277 Hz) are far above this speaker's typical range and may reflect pitch-tracking errors, applause or other voices rather than Obama alone. Acoustic measurements also reflect room acoustics and microphone gain.
 
 **Inference:** These regressions describe observational associations in `r n` clips rather than causal effects.
 
@@ -140,7 +141,7 @@ Clips with fewer spoken words per minute tend to be slightly louder, but the rel
 ::: {.cell-item}
 ![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
 
-Pause percentage averages `r round(mean(research_data$pause_pct), 1)`% across clips, reaching `r round(max(research_data$pause_pct), 1)`% in ceremonial clip obama_030, which has one of the highest pitches.
+Pause percentage averages `r round(mean(research_data$pause_pct), 1)`% across clips, reaching `r round(max(research_data$pause_pct), 1)`% in ceremonial clip obama_030 (median pitch 197.4 Hz).
 :::
 
 ::: {.cell-item}
