@@ -52,27 +52,99 @@ cov_mean <- round(100 * mean(research_data$coverage), 1)
 ```
 
 <style>
-body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box;
-       background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
-#quarto-content { max-width: 100%; }
-#title-block-header { border-bottom: 6px solid #c92a3d; margin-bottom: 30px; }
-h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
-.subtitle { font-size: 24px; }
-.poster { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 36px; font-size: 21px; line-height: 1.4; }
-.poster h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
-.poster h3 { font-size: 23px; color: #17233b; }
-.poster ul { padding-left: 22px; }
-.poster .cell { margin: 12px 0; }
-.poster img, .support img, .hero img { width: 100%; height: auto; display: block; }
-.hero { margin: 30px 0; font-size: 21px; line-height: 1.4; }
-.hero h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
-.hero img { max-width: 1100px; margin: 0 auto; }
-.support { margin-top: 30px; font-size: 19px; line-height: 1.4; }
-.support h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
-.support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
-.small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
-@media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
-code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
+/* Break out of the narrow website template container */
+main.content, #quarto-content, .page-columns, .column-body {
+  max-width: 1650px !important;
+  width: 96% !important;
+  margin: 0 auto !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+body {
+  background: #f7f3ea !important;
+  color: #17233b !important;
+  font-family: "Avenir Next", Arial, sans-serif !important;
+}
+#title-block-header {
+  border-bottom: 6px solid #c92a3d;
+  margin-bottom: 36px;
+  padding-bottom: 16px;
+}
+h1.title { font-size: 46px !important; font-weight: 700; line-height: 1.15; }
+.subtitle { font-size: 22px !important; margin-top: 8px; }
+
+/* Give the 3-column poster generous breathing room */
+.poster {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  gap: 48px;
+  font-size: 19px;
+  line-height: 1.55;
+  align-items: start;
+}
+.poster h2 { font-size: 27px; color: #c92a3d; margin-top: 0; margin-bottom: 14px; }
+.poster h3 { font-size: 22px; color: #17233b; margin-top: 26px; margin-bottom: 10px; }
+.poster p { margin-bottom: 16px; }
+.poster img, .support img, .hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px 0;
+  border-radius: 6px;
+}
+
+/* Audio players */
+audio {
+  width: 100%;
+  height: 42px;
+  margin: 6px 0 22px 0;
+  display: block;
+}
+
+/* Hero & Supporting grids */
+.hero {
+  margin: 48px 0;
+  padding-top: 32px;
+  border-top: 2px solid #ddd9d0;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.hero h2 { font-size: 27px; color: #c92a3d; margin-top: 0; }
+.hero img { max-width: 1050px; margin: 20px auto; }
+
+.support {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 2px solid #ddd9d0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.support h2 { font-size: 27px; color: #c92a3d; margin-top: 0; margin-bottom: 20px; }
+.support-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 36px;
+}
+.small-source {
+  margin-top: 36px;
+  font-size: 16px;
+  border-top: 1px solid #ddd9d0;
+  padding-top: 18px;
+}
+
+@media(max-width: 1000px) {
+  .poster { display: block; }
+  .poster > div { margin-bottom: 36px; }
+  .support-grid { display: block; }
+  h1.title { font-size: 34px !important; }
+}
+code, span {
+  color: inherit !important;
+  background: transparent !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  padding: 0 !important;
+}
 </style>
 
 ::: {.poster}
@@ -112,13 +184,13 @@ Net dictionary sentiment shows no statistically significant relationship with me
 ## Check the original texts
 **A negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
 
-<audio controls preload="metadata" style="width: 100%; margin: 8px 0 18px 0;">
+<audio controls preload="metadata">
   <source src="outputs/listen_obama_025.wav" type="audio/wav">
 </audio>
 
 **A positive example (obama_045, net rate +0.126, pitch 240.5 Hz):** In remarks thanking military commanders and civilian staff (*"Thank you for your great work... thank you all for your outstanding [service]"*), repeated expressions of gratitude and praise pair with an elevated vocal pitch.
 
-<audio controls preload="metadata" style="width: 100%; margin: 8px 0 18px 0;">
+<audio controls preload="metadata">
   <source src="outputs/listen_obama_045.wav" type="audio/wav">
 </audio>
 
@@ -127,50 +199,3 @@ Net dictionary sentiment shows no statistically significant relationship with me
 
 **Measurement:** The three highest median pitches (`obama_040`, `obama_014`, and `obama_019`, about 260 to 277 Hz) are far above this speaker's typical range and may reflect pitch-tracking errors or ambient noise rather than vocal pitch alone. Acoustic measurements also reflect room acoustics and microphone gain.
 
-**Inference:** These regressions describe observational associations in `r n` clips rather than causal effects.
-
-### Answer to the question
-In the full sample of `r n` standardized speech clips, word sentiment shows a positive, marginally significant association with vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) and no relationship with loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for. I therefore treat the sentiment–pitch link as suggestive rather than conclusive. By contrast, speech rate is a consistent, statistically significant predictor of vocal pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), with faster delivery tracking lower median pitch.
-:::
-
-:::
-
-::: {.hero}
-## Speech rate is a significant predictor of pitch (secondary finding)
-Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment is only marginally significant in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`).
-
-![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
-
-Median vocal pitch (Hz) by speech rate (words per minute) across `r n` clips.
-:::
-
-::: {.support}
-## Supporting results
-
-::: {.support-grid}
-
-::: {.cell-item}
-![](outputs/rms_pace_plot.png){fig-alt="Scatter plot of words per minute and mean RMS amplitude across 50 clips."}
-
-Speech rate and loudness show no significant relationship (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`).
-:::
-
-::: {.cell-item}
-![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
-
-Pause percentage averages `r round(mean(research_data$pause_pct), 1)`% across clips, ranging from `r round(min(research_data$pause_pct), 1)`% to `r round(max(research_data$pause_pct), 1)`%.
-:::
-
-::: {.cell-item}
-![](outputs/coverage_sentiment_plot.png){fig-alt="Scatter plot of dictionary coverage and net sentiment per word across 50 clips."}
-
-Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage rise together partly by construction: more matched words allow a larger net score.
-:::
-
-:::
-
-::: {.small-source}
-**Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
-:::
-
-:::
