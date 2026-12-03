@@ -13,6 +13,7 @@ execute:
   warning: false
   message: false
 ---
+
 ```{r}
 #| label: setup
 #| include: false
@@ -27,8 +28,7 @@ pngs <- paste0("outputs/", c("pitch_plot", "rms_plot", "pitch_pace_plot",
                              "rms_pace_plot", "pause_pitch_plot",
                              "coverage_sentiment_plot"), ".png")
 if (any(!file.exists(pngs))) {
-  stop("Missing figures: ", paste(pngs[!file.exists(pngs)], collapse = ", "),
-       ". Run final_project_clean.R through FP-8.")
+  stop("Missing figures: ", paste(pngs[!file.exists(pngs)], collapse = ", "))
 }
 
 pitch_model <- lm(pitch_median_hz ~ net_rate + words_per_min, data = research_data)
@@ -44,6 +44,7 @@ p3 <- function(x) format(round(x, 3), nsmall = 3)
 n <- nrow(research_data)
 cov_mean <- round(100 * mean(research_data$coverage), 1)
 ```
+
 <style>
 body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box;
        background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
@@ -86,7 +87,7 @@ The data are `r n` paired 60-second audio clips and transcripts (obama_001 throu
 
 ::: {.column-two}
 ## Pitch finding
-Holding speech rate constant, net dictionary sentiment has a positive slope with median vocal pitch (`r round(pc["net_rate", "Estimate"], 1)` Hz per 1.0 unit, standard error `r round(pc["net_rate", "Std. Error"], 1)`), but the relationship is not statistically significant at the 0.05 level (p = `r p3(pc["net_rate", "Pr(>|t|)"])`). In practical terms, +0.01 net sentiment per word goes with about `r round(0.01 * pc["net_rate", "Estimate"], 1)` Hz. Speech rate is a statistically significant predictor (`r round(pc["words_per_min", "Estimate"], 3)` Hz per word per minute, p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(pitch_model)$r.squared, 1)`% of the variance in pitch.
+Holding speech rate constant, net dictionary sentiment has a positive slope with median vocal pitch (`r round(pc["net_rate", "Estimate"], 1)` Hz per 1.0 unit, standard error `r round(pc["net_rate", "Std. Error"], 1)`), but the relationship is not statistically significant at the 0.05 level in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`). In practical terms, +0.01 net sentiment per word goes with about `r round(0.01 * pc["net_rate", "Estimate"], 1)` Hz. Speech rate is a statistically significant predictor (`r round(pc["words_per_min", "Estimate"], 3)` Hz per word per minute, p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(pitch_model)$r.squared, 1)`% of the variance in pitch.
 
 ![](outputs/pitch_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and median pitch in Hz across 50 clips, with obama_025 and obama_030 labeled."}
 
@@ -120,7 +121,7 @@ In the full sample, word sentiment does not significantly track vocal pitch (p =
 
 ::: {.hero}
 ## Speech rate is a significant predictor of pitch (secondary finding)
-Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment does not reach significance in the full sample (p = ...) and does so only after excluding two ceremonial clips.
+Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment does not reach significance in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) and does so only after excluding two ceremonial clips (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`).
 
 ![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
 
