@@ -2603,22 +2603,35 @@ h1.display-name { font-size: 3.8rem; }
 .nav-footer-left, .nav-footer-right { text-align: left; padding: .5rem 0; }
 }
 </style>
-<style type="text/css">#quarto-content, main.content, .page-columns {
-display: block !important;
-max-width: 1500px !important;
-width: 96% !important;
-margin: 0 auto !important;
-}
-.poster, .hero, .support, #title-block-header {
+<style type="text/css">#quarto-content.page-columns > * {
+grid-column: page-start / page-end !important;
 width: 100% !important;
-max-width: 100% !important;
-margin-left: 0 !important;
-margin-right: 0 !important;
+max-width: 1500px !important;
+margin-left: auto !important;
+margin-right: auto !important;
+}
+.poster-page, .poster, .hero, .support, .small-source, #title-block-header {
+grid-column: page-start / page-end !important;
+width: 100% !important;
+max-width: 1500px !important;
+margin-left: auto !important;
+margin-right: auto !important;
+}
+.hero img {
+width: 100% !important;
+max-width: 1100px !important;
+margin: 20px auto !important;
+display: block !important;
 }
 .support-grid {
 display: grid !important;
 grid-template-columns: 1fr 1fr !important;
 gap: 36px !important;
+width: 100% !important;
+}
+.support-grid img {
+width: 100% !important;
+height: auto !important;
 }
 </style>
 </head>
