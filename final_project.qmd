@@ -8,10 +8,7 @@ format:
     embed-resources: true
     toc: false
     theme: flatly
-execute:
-  echo: false
-  warning: false
-  message: false
+    css: poster.css
 ---
 
 ```{r}
