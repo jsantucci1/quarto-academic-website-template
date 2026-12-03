@@ -137,8 +137,11 @@ Net dictionary sentiment shows no statistically significant relationship with me
 ### Answer to the question
 In the full sample of `r n` standardized speech clips, word sentiment shows a positive, marginally significant association with vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) and no relationship with loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for. I therefore treat the sentiment–pitch link as suggestive rather than conclusive. By contrast, speech rate is a consistent, statistically significant predictor of vocal pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), with faster delivery tracking lower median pitch.
 
-::: {.hero}
+:::
 
+:::
+
+::: {.hero}
 ## Speech rate is a significant predictor of pitch (secondary finding)
 Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment is only marginally significant in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`).
 
@@ -183,5 +186,7 @@ Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage 
 ::: {.small-source}
 
 **Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
+
+:::
 
 :::
