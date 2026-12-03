@@ -92,7 +92,7 @@ Holding speech rate constant, net dictionary sentiment has a positive slope with
 
 Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` one-minute clips.
 
-**Robustness:** after dropping the two ceremonial clips (obama_030 and obama_021), the sentiment slope is `r round(pitch_trim["net_rate", "Estimate"], 1)` Hz (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`) and the speech-rate slope is `r round(pitch_trim["words_per_min", "Estimate"], 3)` (p = `r p3(pitch_trim["words_per_min", "Pr(>|t|)"])`).
+**Robustness:** Two clips (obama_030 and obama_021) capture announcer introductions and applause rather than Obama's own remarks. With them excluded (n = `r nrow(trimmed)`), the sentiment slope is `r round(pitch_trim["net_rate", "Estimate"], 1)` Hz per 1.0 unit, about `r round(0.01 * pitch_trim["net_rate", "Estimate"], 1)` Hz per +0.01 (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`), and the speech-rate slope is `r round(pitch_trim["words_per_min", "Estimate"], 3)` (p = `r p3(pitch_trim["words_per_min", "Pr(>|t|)"])`). The sentiment-pitch link is therefore sensitive to these two clips. I report both results because I chose the exclusion after seeing the full-sample result.
 
 ## Loudness finding
 ![](outputs/rms_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and mean RMS amplitude across 50 clips."}
@@ -114,13 +114,13 @@ Net dictionary sentiment shows no statistically significant relationship with me
 **Inference:** These regressions describe observational associations in `r n` clips rather than causal effects.
 
 ### Answer to the question
-Word sentiment does not significantly track vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) or loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) at the 0.05 level once speaking pace is controlled for. The pitch slope is positive and suggestive, but the evidence is weak. Speech rate is a significant predictor of pitch, though that is a secondary finding. The obama_030 clip shows how the dictionary and the acoustics can both fail on ceremonial speech.
+In the full sample, word sentiment does not significantly track vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) or loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for. After removing two ceremonial clips with announcers and applause, sentiment is positively and significantly associated with pitch (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`) but still not with loudness (p = `r p3(rms_trim["net_rate", "Pr(>|t|)"])`). The pitch result therefore depends on how those clips are handled, so I treat it as suggestive rather than conclusive. Speech rate is a significant predictor of pitch either way.
 :::
 :::
 
 ::: {.hero}
 ## Speech rate is a significant predictor of pitch (secondary finding)
-Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment is suggestive but does not reach significance at the 0.05 level (p = `r p3(pc["net_rate", "Pr(>|t|)"])`).
+Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment does not reach significance in the full sample (p = ...) and does so only after excluding two ceremonial clips.
 
 ![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
 
