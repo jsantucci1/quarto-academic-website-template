@@ -80,6 +80,7 @@ code, span { color: inherit !important; background: transparent !important; font
 ::: {.poster}
 
 ::: {.column-one}
+
 ## Question
 Does the sentiment of Barack Obama's words track his vocal pitch and loudness across recorded speeches, after controlling for speaking pace?
 
@@ -92,9 +93,11 @@ The data are `r n` paired audio clips and transcripts (obama_001 through obama_0
 **Transcription and sentiment:** I transcribed each clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting a mis-transcribed ending, "an assault attack" to "an assault," in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
 
 **Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
+
 :::
 
 ::: {.column-two}
+
 ## Pitch finding
 Holding speech rate constant, net dictionary sentiment has a positive slope with median vocal pitch (`r round(pc["net_rate", "Estimate"], 1)` Hz per 1.0 unit, standard error `r round(pc["net_rate", "Std. Error"], 1)`), approaching statistical significance at the 0.05 level (p = `r p3(pc["net_rate", "Pr(>|t|)"])`). In practical terms, +0.01 net sentiment per word goes with about `r round(0.01 * pc["net_rate", "Estimate"], 1)` Hz. Speech rate is a statistically significant predictor (`r round(pc["words_per_min", "Estimate"], 3)` Hz per word per minute, p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(pitch_model)$r.squared, 1)`% of the variance in pitch.
 
@@ -108,9 +111,11 @@ Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` clips
 ![](outputs/rms_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and mean RMS amplitude across 50 clips."}
 
 Net dictionary sentiment shows no statistically significant relationship with mean loudness (slope `r round(rc["net_rate", "Estimate"], 3)`, standard error `r round(rc["net_rate", "Std. Error"], 3)`, p = `r p3(rc["net_rate", "Pr(>|t|)"])`). Speech rate is also not statistically significant at the 0.05 level (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(rms_model)$r.squared, 1)`% of the variance in loudness. Excluding the three high-pitch outliers yields a similar null result for sentiment (slope `r round(rms_trim["net_rate", "Estimate"], 3)`, p = `r p3(rms_trim["net_rate", "Pr(>|t|)"])`).
+
 :::
 
 ::: {.column-three}
+
 ## Check the original texts
 **A negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
 
@@ -133,50 +138,61 @@ Net dictionary sentiment shows no statistically significant relationship with me
 
 ### Answer to the question
 In the full sample of `r n` standardized speech clips, word sentiment shows a positive, marginally significant association with vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) and no relationship with loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for. I therefore treat the sentiment–pitch link as suggestive rather than conclusive. By contrast, speech rate is a consistent, statistically significant predictor of vocal pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), with faster delivery tracking lower median pitch.
+
 :::
 
 :::
 
 ::: {.hero}
+
 ## Speech rate is a significant predictor of pitch (secondary finding)
 Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment is only marginally significant in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`).
 
 ![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
 
 Median vocal pitch (Hz) by speech rate (words per minute) across `r n` clips.
+
 :::
 
 ::: {.support}
+
 ## Supporting results
 
 ::: {.support-grid}
 
 ::: {.cell-item}
+
 ![](outputs/rms_pace_plot.png){fig-alt="Scatter plot of words per minute and mean RMS amplitude across 50 clips."}
 
 Speech rate and loudness show no significant relationship (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`).
+
 :::
 
 ::: {.cell-item}
+
 ![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
 
 Pause percentage averages `r round(mean(research_data$pause_pct), 1)`% across clips, ranging from `r round(min(research_data$pause_pct), 1)`% to `r round(max(research_data$pause_pct), 1)`%.
+
 :::
 
 ::: {.cell-item}
+
 ![](outputs/coverage_sentiment_plot.png){fig-alt="Scatter plot of dictionary coverage and net sentiment per word across 50 clips."}
 
 Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage rise together partly by construction: more matched words allow a larger net score.
+
 :::
 
 :::
 
 ::: {.small-source}
+
 **Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
-:::
 
 :::
 
-::: 
+:::
 
+:::
 
