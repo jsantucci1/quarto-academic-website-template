@@ -1,6 +1,7 @@
+
 ---
-title: "Is negative tone in Trump's 2019 posts concentrated in conflict themes, and does it shift over the year?"
-subtitle: "Text Analysis Project Showcase · November 3, 2026"
+title: "Does the sentiment of Barack Obama's words track his vocal pitch and loudness?"
+subtitle: "Speech and Audio Analysis Showcase · December 2026"
 author: "Juliana Santucci · POLS 4130 · Fall 2026"
 format:
   html:
@@ -8,10 +9,46 @@ format:
     embed-resources: true
     toc: false
     theme: flatly
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+
+if (!file.exists("outputs/research_data.csv")) {
+  stop("Cannot find outputs/research_data.csv. Working directory is: ", getwd())
+}
+research_data <- read.csv("outputs/research_data.csv")
+
+pngs <- paste0("outputs/", c("pitch_plot", "rms_plot", "pitch_pace_plot",
+                             "rms_pace_plot", "pause_pitch_plot",
+                             "coverage_sentiment_plot"), ".png")
+if (any(!file.exists(pngs))) {
+  stop("Missing figures: ", paste(pngs[!file.exists(pngs)], collapse = ", "))
+}
+
+pitch_model <- lm(pitch_median_hz ~ net_rate + words_per_min, data = research_data)
+rms_model   <- lm(rms_mean ~ net_rate + words_per_min, data = research_data)
+pc <- summary(pitch_model)$coefficients
+rc <- summary(rms_model)$coefficients
+
+trimmed    <- filter(research_data, !clip_id %in% c("obama_030", "obama_021"))
+pitch_trim <- summary(lm(pitch_median_hz ~ net_rate + words_per_min, data = trimmed))$coefficients
+rms_trim   <- summary(lm(rms_mean ~ net_rate + words_per_min, data = trimmed))$coefficients
+
+p3 <- function(x) format(round(x, 3), nsmall = 3)
+n <- nrow(research_data)
+cov_mean <- round(100 * mean(research_data$coverage), 1)
+```
+
 <style>
-body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box; background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
+body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box;
+       background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
 #quarto-content { max-width: 100%; }
 #title-block-header { border-bottom: 6px solid #c92a3d; margin-bottom: 30px; }
 h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
@@ -30,122 +67,91 @@ h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .support-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
 .small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
 @media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
+code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
 </style>
 
 ::: {.poster}
 ::: {.column-one}
 ## Question
+Does the sentiment of Barack Obama's words track his vocal pitch and loudness across recorded speeches, after controlling for speaking pace?
 
-Is negative tone in Trump's 2019 posts concentrated in conflict themes (impeachment, the Russia probe, the media) rather than policy and diplomacy themes, and does it shift over the year?
-
-*Expectation:* negativity is concentrated in the conflict theme, with endorsements and diplomacy staying positive.
+*Expectation:* I expected passages with more positive word sentiment to be delivered at a higher vocal pitch and greater loudness than somber, negative passages.
 
 ### Data
-
-4,469 posts from one account, January–December 2019; one row is one post. Retweets, records without text and one duplicate were removed. These are one account's messages, not public opinion.
+The data are `r n` paired audio clips and transcripts (obama_001 through obama_050), taken from recordings of Obama speaking in the Michigan State University Libraries' G. Robert Vincent Voice Library. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed to a 60-second excerpt (seconds 5 to 65); two recordings were shorter, giving clips of 36 and 25 seconds. These clips capture prepared and public remarks from one speaker, not public opinion.
 
 ### Methods
+**Transcription and sentiment:** I transcribed each 60-second clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting "assault attack" to "sarin attack" in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
 
-**Sentiment:** Bing-Liu dictionary (+1/−1; 6,556 words), summed per post. About 9–13% of words match. A two-word lookback handles negation; target tone uses a four-word window.
-
-**Topics:** LDA, k = 3 (Gibbs, seed 4130), lemmatized words, stopwords removed. 4,441 posts modeled; 28 had no retained words. k = 2 merged endorsements/border with diplomacy/economy; k = 4 split endorsements/border further, but I could support only three themes with original posts.
+**Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
 :::
 
 ::: {.column-two}
-## Topic finding
+## Pitch finding
+Holding speech rate constant, net dictionary sentiment has a positive slope with median vocal pitch (`r round(pc["net_rate", "Estimate"], 1)` Hz per 1.0 unit, standard error `r round(pc["net_rate", "Std. Error"], 1)`), but the relationship is not statistically significant at the 0.05 level in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`). In practical terms, +0.01 net sentiment per word goes with about `r round(0.01 * pc["net_rate", "Estimate"], 1)` Hz. Speech rate is a statistically significant predictor (`r round(pc["words_per_min", "Estimate"], 3)` Hz per word per minute, p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(pitch_model)$r.squared, 1)`% of the variance in pitch.
 
-Three themes, labeled from keywords and original posts: impeachment/Russia/media (36.8% of posts by strongest topic), endorsements/border/jobs (35.6%) and diplomacy/trade/economy (27.6%).
+![](outputs/pitch_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and median pitch in Hz across 50 clips, with obama_025 and obama_030 labeled."}
 
-![](outputs/topic_words.png){fig-alt="Top six words for each of three topics, with labels."}
+Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` clips.
 
-Top words per topic (LDA, k = 3, 4,441 modeled posts). Bars show word probability within a topic.
+**Robustness:** Two clips (obama_030 and obama_021) capture announcer introductions and applause rather than Obama's own remarks. With them excluded (n = `r nrow(trimmed)`), the sentiment slope is `r round(pitch_trim["net_rate", "Estimate"], 1)` Hz per 1.0 unit, about `r round(0.01 * pitch_trim["net_rate", "Estimate"], 1)` Hz per +0.01 (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`), and the speech-rate slope is `r round(pitch_trim["words_per_min", "Estimate"], 3)` (p = `r p3(pitch_trim["words_per_min", "Pr(>|t|)"])`). The sentiment-pitch link is therefore sensitive to these two clips. I reported both results. I flagged these two clips because they contained only 25 words each (the next lowest clip has 65) and had pitch values that looked too high for this speaker, then confirmed by listening that they consist mainly of announcer introductions and applause.
 
-![](outputs/topic_share_month.png){fig-alt="Share of each month's posts by theme, 2019."}
+## Loudness finding
+![](outputs/rms_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and mean RMS amplitude across 50 clips."}
 
-The impeachment/media theme grows from about 25–31% of posts in early and mid-year months to about 44% in September–December.
-
-## Sentiment finding
-
-![](outputs/topic_sentiment_month.png){fig-alt="Mean net dictionary score by topic and month, 2019."}
-
-The impeachment/media theme is negative in all 12 months (−0.36 in November to −1.39 in March). The other two themes are positive in all 12. March was the only negative month overall (−0.13), consistent with that theme being largest and most negative then.
+Net dictionary sentiment shows no statistically significant relationship with mean loudness (slope `r round(rc["net_rate", "Estimate"], 3)`, standard error `r round(rc["net_rate", "Std. Error"], 3)`, p = `r p3(rc["net_rate", "Pr(>|t|)"])`). Speech rate is also not statistically significant at the 0.05 level (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(rms_model)$r.squared, 1)`% of the variance in loudness. Without the two ceremonial clips, the sentiment slope is `r round(rms_trim["net_rate", "Estimate"], 3)` (p = `r p3(rms_trim["net_rate", "Pr(>|t|)"])`).
 :::
 
 ::: {.column-three}
 ## Check the original texts
+**A useful negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
 
-**Sentiment, useful (post 675, net −7):** about the media and the Russia probe. "Corrupt," "fake" and "enemy" capture real hostility; "collusion" names the allegation, so the score overstates strength. Negation correctly flipped "No Collusion" (to −5).
-
-**Sentiment, misleading (post 607, net −6):** most scored words ("dark," "stain," "worse") come from a quotation about John McCain, not the media.
-
-**Topics:** *Endorsements/border:* 4127 (endorsement) and 435 (border; mixes two ideas). *Impeachment/media:* 3588 ("Scam") and 1069 (media). *Diplomacy/economy:* 3938 (Federal Reserve meeting) and 321 (North Korea summit).
-
-These are top-weighted or most extreme posts, not typical ones.
+**A misleading positive extreme (obama_030, net rate +0.200, pitch 197.4 Hz):** This clip captured an announcer's introduction ("Ladies and gentlemen, the President of the United States...") followed by repeated "Thank you" remarks over applause (only 25 words total and 75.0% pause time). Because "thank" is positive in Bing-Liu and total words were low, the sentiment rate spiked artificially high.
 
 ### Limits
+**Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and the dictionary ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps selection consistent, but occasionally captures introductions and applause (obama_030 and obama_021).
 
-**Sentiment:** About 10% of words match; the dictionary misses sarcasm, quotations and who a word is about. Negation and target windows are crude, and window tone is near, not about, a mention.
+**Measurement:** The three highest median pitches (obama_040, obama_014 and obama_019, about 260 to 277 Hz) are far above this speaker's typical range and may reflect pitch-tracking errors, applause or other voices rather than Obama alone. Acoustic measurements also reflect room acoustics and microphone gain.
 
-**Topics:** Topic 3 is loose, k is a judgment call, and the tone gap is partly circular: "fake" and "bad" are keywords of the negative topic.
+**Inference:** These regressions describe observational associations in `r n` clips rather than causal effects.
 
 ### Answer to the question
-
-Negative tone is concentrated, not evenly spread. Impeachment, Russia and media posts are negative in every month; endorsement/border and diplomacy/economy posts are positive in every month. The negative theme grows in the fall while becoming less negative. This describes how a dictionary scores one account's posts, not the president's beliefs, public reaction or why the pattern changes.
+In the full sample, word sentiment does not significantly track vocal pitch (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) or loudness (p = `r p3(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for. After removing two ceremonial clips with announcers and applause, sentiment is positively and significantly associated with pitch (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`) but still not with loudness (p = `r p3(rms_trim["net_rate", "Pr(>|t|)"])`). The pitch result therefore depends on how those clips are handled, so I treat it as suggestive rather than conclusive. Speech rate is a significant predictor of pitch either way.
 :::
 :::
 
 ::: {.hero}
-## Where is the negative tone?
+## Speech rate is a significant predictor of pitch (secondary finding)
+Across `r n` clips, words per minute is a statistically significant predictor of median pitch (p = `r p3(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment does not reach significance in the full sample (p = `r p3(pc["net_rate", "Pr(>|t|)"])`) and does so only after excluding two ceremonial clips (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`).
 
-Negative tone is concentrated in one theme: impeachment/Russia/media averages −0.84 per post, while endorsements/border (+0.80) and diplomacy/economy (+0.99) are positive.
+![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
 
-![](outputs/topic_sentiment.png){fig-alt="Mean net dictionary score by topic."}
-
-Mean net dictionary score per post, by strongest topic (4,441 modeled posts, 2019).
+Median vocal pitch (Hz) by speech rate (words per minute) across `r n` clips.
 :::
 
 ::: {.support}
 ## Supporting results
-
 ::: {.support-grid}
 ::: {.cell-item}
-![](outputs/word_freq.png){fig-alt="Bar chart of the 15 most frequent lemmas."}
+![](outputs/rms_pace_plot.png){fig-alt="Scatter plot of words per minute and mean RMS amplitude across 50 clips."}
 
-Most frequent words: "great" (1,105), "democrat" (663), "president" (596).
+Speech rate and loudness show no significant relationship (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`).
 :::
 
 ::: {.cell-item}
-![](outputs/wordcloud.png){fig-alt="Word cloud of frequent lemmas."}
+![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
 
-Word size shows frequency, not tone.
+Pause percentage averages `r round(mean(research_data$pause_pct), 1)`% across clips, reaching `r round(max(research_data$pause_pct), 1)`% in ceremonial clip obama_030 (median pitch 197.4 Hz).
 :::
 
 ::: {.cell-item}
-![](outputs/sentiment.png){fig-alt="Mean net dictionary score by month, 2019."}
+![](outputs/coverage_sentiment_plot.png){fig-alt="Scatter plot of dictionary coverage and net sentiment per word across 50 clips."}
 
-All posts, by month: every month is slightly positive except March (−0.13).
-:::
-
-::: {.cell-item}
-![](outputs/sentiment_negation.png){fig-alt="Mean net score before and after negation handling."}
-
-Handling negation raised the mean from 0.252 to 0.299 (312 posts changed).
-:::
-
-::: {.cell-item}
-![](outputs/sentiment_target.png){fig-alt="Mean net score near media, democrats and china."}
-
-Tone within four words of a target: media −0.84, Democrats −0.32, China +0.11.
-:::
-
-::: {.cell-item}
-![](outputs/topics.png){fig-alt="Share of posts whose strongest topic is each theme."}
-
-Share of modeled posts whose largest topic is each theme.
-:::
+Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage rise together partly by construction: more matched words allow a larger net score.
 :::
 :::
 
 ::: {.small-source}
-**Sources:** Mark Huang, *Complete Trump Tweets Archive* (<https://github.com/MarkHershey/CompleteTrumpTweetsArchive>, commit 0de31782d856523e0fce5022a993781caf317d9f), 2019 records prepared by the course. Dictionary: Hu and Liu (2004), *Mining and summarizing customer reviews*, via tidytext.
+**Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
+:::
 :::
