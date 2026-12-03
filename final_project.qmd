@@ -54,6 +54,7 @@ cov_mean <- round(100 * mean(research_data$coverage), 1)
 body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box;
        background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
 #quarto-content { max-width: 100%; }
+#title-block-header, .poster, .hero, .support { grid-column: 1 / -1 !important; width: 100% !important; }
 #title-block-header { border-bottom: 6px solid #c92a3d; margin-bottom: 30px; }
 h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
 .subtitle { font-size: 24px; }
@@ -174,3 +175,4 @@ Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage 
 :::
 
 :::
+
