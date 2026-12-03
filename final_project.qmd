@@ -4,7 +4,7 @@ subtitle: "Speech and Audio Analysis Showcase · December 2026"
 author: "Juliana Santucci · POLS 4130 · Fall 2026"
 format:
   html:
-    page-layout: custom
+    page-layout: full
     embed-resources: true
     toc: false
     theme: flatly
@@ -74,8 +74,6 @@ audio { width: 100%; margin: 8px 0 18px 0; display: block; }
 @media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
 code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
 </style>
-
-::: {.poster-page}
 
 ::: {.poster}
 
@@ -191,8 +189,3 @@ Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage 
 **Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
 
 :::
-
-:::
-
-:::
-

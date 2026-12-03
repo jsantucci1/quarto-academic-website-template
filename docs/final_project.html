@@ -2603,18 +2603,17 @@ h1.display-name { font-size: 3.8rem; }
 .nav-footer-left, .nav-footer-right { text-align: left; padding: .5rem 0; }
 }
 </style>
-<style type="text/css">#quarto-content.page-layout-custom {
+<style type="text/css">#quarto-content, main.content, #quarto-document-content {
 display: block !important;
 max-width: 1500px !important;
-width: 94% !important;
+width: 95% !important;
 margin: 0 auto !important;
-padding: 20px 0 !important;
 }
-#quarto-content.page-layout-custom > * {
+.poster, .hero, .support, #title-block-header {
 width: 100% !important;
-max-width: 100% !important;
-margin-left: 0 !important;
-margin-right: 0 !important;
+max-width: 1500px !important;
+margin-left: auto !important;
+margin-right: auto !important;
 }
 .hero img {
 width: 100% !important;
@@ -2635,7 +2634,7 @@ height: auto !important;
 </style>
 </head>
 
-<body class="nav-fixed fullcontent quarto-light">
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -2683,10 +2682,12 @@ height: auto !important;
     </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-layout-custom page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
+    
 <!-- main -->
+<main class="content page-columns page-full column-page" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -2696,7 +2697,7 @@ height: auto !important;
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-page">
 
     <div>
     <div class="quarto-title-meta-heading">Author</div>
@@ -2741,8 +2742,7 @@ audio { width: 100%; margin: 8px 0 18px 0; display: block; }
 @media(max-width: 900px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
 code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
 </style>
-<div class="poster-page">
-<div class="poster">
+<div class="poster page-columns page-full">
 <section id="question" class="level2 column-one">
 <h2 data-anchor-id="question">Question</h2>
 <p>Does the sentiment of Barack Obama’s words track his vocal pitch and loudness across recorded speeches, after controlling for speaking pace?</p>
@@ -2820,15 +2820,13 @@ code, span { color: inherit !important; background: transparent !important; font
 <div class="small-source">
 <p><strong>Sources:</strong> 50 audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu’s (2004) Bing-Liu sentiment dictionary.</p>
 </div>
+
+
 </section>
-<p>:::</p>
-
-
-</div>
 </div>
 </div>
 
-
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
