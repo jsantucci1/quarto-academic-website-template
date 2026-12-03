@@ -80,6 +80,7 @@ Does the sentiment of Barack Obama's words track his vocal pitch and loudness ac
 ### Data
 The data are `r n` paired 60-second audio clips and transcripts (obama_001 through obama_050), sampled systematically from recordings in the Michigan State University Libraries' G. Robert Vincent Voice Library. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed from second 5 to second 65. These clips capture prepared and public remarks from one speaker, not public opinion.
 
+
 ### Methods
 **Transcription and sentiment:** I transcribed each 60-second clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting "assault attack" to "sarin attack" in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
 
