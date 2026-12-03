@@ -4,7 +4,7 @@ subtitle: "Speech and Audio Analysis Showcase · December 2026"
 author: "Juliana Santucci · POLS 4130 · Fall 2026"
 format:
   html:
-    page-layout: custom
+    page-layout: full
     embed-resources: true
     toc: false
     theme: flatly
@@ -52,13 +52,12 @@ cov_mean <- round(100 * mean(research_data$coverage), 1)
 ```
 
 <style>
-/* Break out of the narrow website template container */
-main.content, #quarto-content, .page-columns, .column-body {
-  max-width: 1650px !important;
-  width: 96% !important;
+#quarto-content, main.content, .page-columns {
+  display: block !important;
+  max-width: 1450px !important;
+  width: 94% !important;
   margin: 0 auto !important;
-  padding-left: 24px !important;
-  padding-right: 24px !important;
+  padding: 24px !important;
 }
 body {
   background: #f7f3ea !important;
@@ -70,27 +69,31 @@ body {
   margin-bottom: 36px;
   padding-bottom: 16px;
 }
-h1.title { font-size: 46px !important; font-weight: 700; line-height: 1.15; }
+h1.title { font-size: 44px !important; font-weight: 700; line-height: 1.15; }
 .subtitle { font-size: 22px !important; margin-top: 8px; }
 
-/* Give the 3-column poster generous breathing room */
+/* Roomy 2-column poster layout */
 .poster {
   display: grid;
-  grid-template-columns: 1fr 1.55fr 1fr;
-  gap: 48px;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 52px;
   font-size: 19px;
   line-height: 1.55;
   align-items: start;
 }
 .poster h2 { font-size: 27px; color: #c92a3d; margin-top: 0; margin-bottom: 14px; }
-.poster h3 { font-size: 22px; color: #17233b; margin-top: 26px; margin-bottom: 10px; }
+.poster h3 { font-size: 22px; color: #17233b; margin-top: 28px; margin-bottom: 10px; }
 .poster p { margin-bottom: 16px; }
+
 .poster img, .support img, .hero img {
   width: 100%;
   height: auto;
   display: block;
-  margin: 16px 0;
-  border-radius: 6px;
+  margin: 18px 0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 
 /* Audio players */
@@ -101,16 +104,34 @@ audio {
   display: block;
 }
 
+/* Conclusion & Limits 2-column row */
+.conclusion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 2px solid #ddd9d0;
+  font-size: 19px;
+  line-height: 1.55;
+}
+.conclusion-grid h2, .conclusion-grid h3 {
+  font-size: 26px;
+  color: #c92a3d;
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
 /* Hero & Supporting grids */
 .hero {
-  margin: 48px 0;
+  margin: 44px 0;
   padding-top: 32px;
   border-top: 2px solid #ddd9d0;
   font-size: 19px;
   line-height: 1.55;
 }
 .hero h2 { font-size: 27px; color: #c92a3d; margin-top: 0; }
-.hero img { max-width: 1050px; margin: 20px auto; }
+.hero img { max-width: 1000px; margin: 20px auto; }
 
 .support {
   margin-top: 40px;
@@ -132,10 +153,9 @@ audio {
   padding-top: 18px;
 }
 
-@media(max-width: 1000px) {
-  .poster { display: block; }
-  .poster > div { margin-bottom: 36px; }
-  .support-grid { display: block; }
+@media(max-width: 950px) {
+  .poster, .conclusion-grid, .support-grid { display: block; }
+  .poster > div, .conclusion-grid > div, .support-grid > div { margin-bottom: 32px; }
   h1.title { font-size: 34px !important; }
 }
 code, span {
@@ -162,6 +182,19 @@ The data are `r n` paired audio clips and transcripts (obama_001 through obama_0
 **Transcription and sentiment:** I transcribed each clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting a mis-transcribed ending, "an assault attack" to "an assault," in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
 
 **Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
+
+### Check the original texts
+**A negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
+
+<audio controls preload="metadata">
+  <source src="outputs/listen_obama_025.wav" type="audio/wav">
+</audio>
+
+**A positive example (obama_045, net rate +0.126, pitch 240.5 Hz):** In remarks thanking military commanders and civilian staff (*"Thank you for your great work... thank you all for your outstanding [service]"*), repeated expressions of gratitude and praise pair with an elevated vocal pitch.
+
+<audio controls preload="metadata">
+  <source src="outputs/listen_obama_045.wav" type="audio/wav">
+</audio>
 :::
 
 ::: {.column-two}
@@ -180,22 +213,9 @@ Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` clips
 Net dictionary sentiment shows no statistically significant relationship with mean loudness (slope `r round(rc["net_rate", "Estimate"], 3)`, standard error `r round(rc["net_rate", "Std. Error"], 3)`, p = `r p3(rc["net_rate", "Pr(>|t|)"])`). Speech rate is also not statistically significant at the 0.05 level (p = `r p3(rc["words_per_min", "Pr(>|t|)"])`), and the model explains `r round(100 * summary(rms_model)$r.squared, 1)`% of the variance in loudness. Excluding the three high-pitch outliers yields a similar null result for sentiment (slope `r round(rms_trim["net_rate", "Estimate"], 3)`, p = `r p3(rms_trim["net_rate", "Pr(>|t|)"])`).
 :::
 
-::: {.column-three}
-## Check the original texts
-**A negative example (obama_025, net rate −0.056, pitch 134.9 Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
+:::
 
-<audio controls preload="metadata">
-  <source src="outputs/listen_obama_025.wav" type="audio/wav">
-</audio>
+::: {.conclusion-grid}
 
-**A positive example (obama_045, net rate +0.126, pitch 240.5 Hz):** In remarks thanking military commanders and civilian staff (*"Thank you for your great work... thank you all for your outstanding [service]"*), repeated expressions of gratitude and praise pair with an elevated vocal pitch.
-
-<audio controls preload="metadata">
-  <source src="outputs/listen_obama_045.wav" type="audio/wav">
-</audio>
-
-### Limits
-**Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and bag-of-words scoring ignores context and ceremonial phrasing. A fixed 5 to 65 second window keeps excerpt selection consistent across all `r n` speeches.
-
-**Measurement:** The three highest median pitches (`obama_040`, `obama_014`, and `obama_019`, about 260 to 277 Hz) are far above this speaker's typical range and may reflect pitch-tracking errors or ambient noise rather than vocal pitch alone. Acoustic measurements also reflect room acoustics and microphone gain.
-
+::: {.conclusion-left}
+## Answer to the question
