@@ -1,3 +1,4 @@
+
 ---
 title: "Does the sentiment of Barack Obama's words track his vocal pitch and loudness?"
 subtitle: "Speech and Audio Analysis Showcase · December 2026"
@@ -80,7 +81,7 @@ Does the sentiment of Barack Obama's words track his vocal pitch and loudness ac
 The data are `r n` paired audio clips and transcripts (obama_001 through obama_050), taken from recordings of Obama speaking in the Michigan State University Libraries' G. Robert Vincent Voice Library. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed to a 60-second excerpt (seconds 5 to 65); two recordings were shorter, giving clips of 36 and 25 seconds. These clips capture prepared and public remarks from one speaker, not public opinion.
 
 ### Methods
-**Transcription and sentiment:** I transcribed each 60-second clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting "assault attack" to "sarin attack" in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
+**Transcription and sentiment:** I transcribed each clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting "assault attack" to "sarin attack" in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r round(100 * min(research_data$coverage), 1)`% to `r round(100 * max(research_data$coverage), 1)`%).
 
 **Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
 :::
@@ -93,7 +94,7 @@ Holding speech rate constant, net dictionary sentiment has a positive slope with
 
 Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` clips.
 
-**Robustness:** Two clips (obama_030 and obama_021) capture announcer introductions and applause rather than Obama's own remarks. With them excluded (n = `r nrow(trimmed)`), the sentiment slope is `r round(pitch_trim["net_rate", "Estimate"], 1)` Hz per 1.0 unit, about `r round(0.01 * pitch_trim["net_rate", "Estimate"], 1)` Hz per +0.01 (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`), and the speech-rate slope is `r round(pitch_trim["words_per_min", "Estimate"], 3)` (p = `r p3(pitch_trim["words_per_min", "Pr(>|t|)"])`). The sentiment-pitch link is therefore sensitive to these two clips. I reported both results. I flagged these two clips because they contained only 25 words each (the next lowest clip has 65) and had pitch values that looked too high for this speaker, then confirmed by listening that they consist mainly of announcer introductions and applause.
+**Robustness:** Two clips (obama_030 and obama_021) capture announcer introductions and applause rather than Obama's own remarks. With them excluded (n = `r nrow(trimmed)`), the sentiment slope is `r round(pitch_trim["net_rate", "Estimate"], 1)` Hz per 1.0 unit, about `r round(0.01 * pitch_trim["net_rate", "Estimate"], 1)` Hz per +0.01 (p = `r p3(pitch_trim["net_rate", "Pr(>|t|)"])`), and the speech-rate slope is `r round(pitch_trim["words_per_min", "Estimate"], 3)` (p = `r p3(pitch_trim["words_per_min", "Pr(>|t|)"])`). The sentiment-pitch link is therefore sensitive to these two clips. I reported both results. I flagged these two clips because they contained only 25 words each (the next lowest clip has 52) and had pitch values that looked too high for this speaker, then confirmed by listening that they consist mainly of announcer introductions and applause.
 
 ## Loudness finding
 ![](outputs/rms_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and mean RMS amplitude across 50 clips."}
