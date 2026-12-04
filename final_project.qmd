@@ -1,4 +1,3 @@
-
 ---
 title: "Does the sentiment of Barack Obama's words track his vocal pitch and loudness?"
 subtitle: "Speech and Audio Analysis Showcase · December 2026"
