@@ -1,0 +1,249 @@
+---
+title: "Does the sentiment of Barack Obama's words track his vocal pitch and loudness?"
+subtitle: "Speech and Audio Analysis Showcase · December 2026"
+author: "Juliana Santucci · POLS 4130 · Fall 2026"
+format:
+  html:
+    page-layout: custom
+    embed-resources: true
+    toc: false
+    theme: flatly
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(tidytext)
+
+if (!file.exists("outputs/research_data.csv")) {
+  stop("Cannot find outputs/research_data.csv. Working directory is: ", getwd())
+}
+research_data <- read.csv("outputs/research_data.csv")
+
+# Clips used in the text, computed from the data so the poster always matches the run
+highest <- slice_max(research_data, pitch_median_hz, n = 3, with_ties = FALSE)
+pos     <- slice_max(research_data, net_rate, n = 1, with_ties = FALSE)
+neg     <- slice_min(research_data, net_rate, n = 1, with_ties = FALSE)
+
+pngs <- paste0("outputs/", c("pitch_plot", "rms_plot", "pitch_pace_plot",
+                             "rms_pace_plot", "pause_pitch_plot",
+                             "coverage_sentiment_plot"), ".png")
+if (any(!file.exists(pngs))) {
+  stop("Missing figures: ", paste(pngs[!file.exists(pngs)], collapse = ", "))
+}
+
+# The audio players use the full 60-second clips, so make sure they exist
+for (id in c(neg$clip_id, pos$clip_id)) {
+  src <- paste0("data/clips/", id, ".wav")
+  if (!file.exists(src)) {
+    stop("Cannot find source clip ", src, ". Working directory is: ", getwd())
+  }
+}
+
+pitch_model <- lm(pitch_median_hz ~ net_rate + words_per_min, data = research_data)
+rms_model   <- lm(rms_mean ~ net_rate + words_per_min, data = research_data)
+pc <- summary(pitch_model)$coefficients
+rc <- summary(rms_model)$coefficients
+
+trimmed    <- filter(research_data, !clip_id %in% highest$clip_id)
+pitch_trim <- summary(lm(pitch_median_hz ~ net_rate + words_per_min, data = trimmed))$coefficients
+rms_trim   <- summary(lm(rms_mean ~ net_rate + words_per_min, data = trimmed))$coefficients
+r2_trim    <- summary(lm(pitch_median_hz ~ net_rate + words_per_min, data = trimmed))$r.squared
+
+# Formatting helpers
+p3  <- function(x) format(round(x, 3), nsmall = 3)
+f1  <- function(x) sprintf("%.1f", x)
+pf  <- function(x) if (x < 0.001) "p < 0.001" else paste0("p = ", p3(x))
+sgn <- function(x, d = 3) sub("-", "\u2212", sprintf(paste0("%+.", d, "f"), x))
+
+n <- nrow(research_data)
+cov_mean <- f1(100 * mean(research_data$coverage))
+high_ids <- paste0(paste(highest$clip_id[1:2], collapse = ", "), ", and ", highest$clip_id[3])
+high_rng <- paste(round(min(highest$pitch_median_hz)), round(max(highest$pitch_median_hz)), sep = " to ")
+pitch_med <- round(median(research_data$pitch_median_hz))
+
+# Dictionary words that produce each example clip's score
+dictionary <- read.csv("data/bing_liu_dictionary.csv")
+score_words <- function(id) {
+  research_data |>
+    filter(clip_id == id) |>
+    unnest_tokens(word, transcript) |>
+    inner_join(dictionary, by = "word") |>
+    count(word, value, sort = TRUE)
+}
+fmt_words <- function(df, top = 12) {
+  df <- head(df, top)
+  paste0(df$word, " (", ifelse(df$value > 0, "+1", "\u22121"), ")",
+         ifelse(df$n > 1, paste0(" \u00d7", df$n), ""), collapse = ", ")
+}
+neg_words <- fmt_words(score_words(neg$clip_id))
+pos_words <- fmt_words(score_words(pos$clip_id))
+
+# Positive clip's net rate with Whisper's audience tags removed
+pos_notags <- research_data |>
+  filter(clip_id == pos$clip_id) |>
+  mutate(text = gsub("\\((applause|laughter|cheering)\\)", " ", transcript)) |>
+  unnest_tokens(word, text) |>
+  left_join(dictionary, by = "word") |>
+  summarise(net = sum(value, na.rm = TRUE), words = n())
+pos_notags_rate <- pos_notags$net / pos_notags$words
+```
+
+<style>
+body { margin: 0 auto; padding: 40px 48px; max-width: 1500px; box-sizing: border-box;
+       background: #f7f3ea; color: #17233b; font-family: "Avenir Next", Arial, sans-serif; }
+.poster-page { width: 100%; max-width: 1500px; margin: 0 auto; }
+#title-block-header, .poster, .hero, .support { grid-column: 1 / -1 !important; width: 100% !important; }
+#title-block-header { border-bottom: 6px solid #c92a3d; margin-bottom: 30px; }
+h1.title { font-size: 48px; font-weight: 700; line-height: 1.1; }
+.subtitle { font-size: 24px; }
+.poster { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 36px; font-size: 21px; line-height: 1.4; }
+.poster h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.poster h3 { font-size: 23px; color: #17233b; }
+.poster ul { padding-left: 22px; }
+.poster .cell { margin: 12px 0; }
+.poster img, .support img, .hero img { width: 100%; height: auto; display: block; }
+audio { width: 100%; margin: 8px 0 18px 0; display: block; }
+.hero { margin: 30px 0; font-size: 21px; line-height: 1.4; }
+.hero h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.hero img { max-width: 1100px; margin: 0 auto; }
+.support { margin-top: 30px; font-size: 19px; line-height: 1.4; }
+.support h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
+.support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
+@media(max-width: 700px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
+code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
+
+/* Layout fixes: stop Quarto's page grid from squeezing the poster into one narrow column */
+main.content, #quarto-document-content, #quarto-content { display: block !important; max-width: 100% !important; width: 100% !important; }
+.poster-page, .poster-page > * { grid-column: 1 / -1 !important; }
+.poster > div { min-width: 0; }
+.support-grid > div { min-width: 0; }
+figure, .quarto-figure, .cell-item p { margin: 0 0 12px 0; width: 100%; }
+.support img, .hero img, .poster img, .cell-item img { width: 100% !important; max-width: 100% !important; height: auto !important; }
+.poster { display: grid !important; grid-template-columns: 1fr 1.6fr 1fr !important; }
+.support-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+</style>
+
+::: {.poster-page}
+
+::: {.poster}
+
+::: {.column-one}
+## Question
+Does the sentiment of Barack Obama's words track his vocal pitch and loudness across recorded speeches, after controlling for speaking pace?
+
+*Expectation:* I expected passages with more positive word sentiment to be delivered at a higher vocal pitch and greater loudness than somber, negative passages.
+
+### Data
+The data are `r n` paired audio clips and transcripts (obama_001 through obama_050), taken from recordings of Obama speaking in the Michigan State University Libraries' G. Robert Vincent Voice Library. Each recording was converted to a 16,000 Hz, 16-bit mono WAV file and trimmed to a 60-second excerpt (seconds 5 to 65), replacing four initial non-standard files (two short clips and two announcer introductions) with full speech excerpts. These clips capture prepared and public remarks from one speaker, not public opinion.
+
+### Methods
+**Transcription and sentiment:** I transcribed each clip with Whisper (tiny.en), spot-checked transcripts against audio (correcting a mis-transcribed ending, "an assault attack" to "an assault," in obama_022), and scored each word with the Bing-Liu dictionary (+1 positive, −1 negative), keeping stopwords and original word forms. Net sentiment rate divides each clip's net score by its total word count so clips of different lengths compare fairly. Mean dictionary coverage across the `r n` clips is `r cov_mean`% (ranging from `r f1(100 * min(research_data$coverage))`% to `r f1(100 * max(research_data$coverage))`%).
+
+**Acoustics and regression:** Using tuneR and soundgen, I measured median pitch in Hz (70 to 350 Hz range), mean RMS amplitude (loudness), pause percentage, and words per minute. I fit two linear models predicting median pitch and mean loudness from net sentiment rate, controlling for words per minute.
+
+:::
+
+::: {.column-two}
+## Pitch finding
+Holding speech rate constant, net dictionary sentiment shows no detectable relationship with median vocal pitch (`r f1(pc["net_rate", "Estimate"])` Hz per 1.0 unit, standard error `r f1(pc["net_rate", "Std. Error"])`, `r pf(pc["net_rate", "Pr(>|t|)"])`). In practical terms, +0.01 net sentiment per word goes with about `r f1(0.01 * pc["net_rate", "Estimate"])` Hz, which is negligible. Speech rate is the only statistically significant predictor (`r round(pc["words_per_min", "Estimate"], 3)` Hz per word per minute, `r pf(pc["words_per_min", "Pr(>|t|)"])`), and the model explains `r f1(100 * summary(pitch_model)$r.squared)`% of the variance in pitch.
+
+![](outputs/pitch_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and median pitch in Hz across 50 clips, with the most positive and most negative clips labeled."}
+
+Net dictionary sentiment per word and median vocal pitch (Hz) across `r n` clips.
+
+**Sensitivity check:** Three clips (`r high_ids`) show the highest median pitch estimates (`r high_rng` Hz), well above the sample median of `r pitch_med` Hz and likely reflecting background noise or pitch-tracking artifacts. Excluding those three clips (n = `r nrow(trimmed)`), the sentiment slope is `r f1(pitch_trim["net_rate", "Estimate"])` Hz per 1.0 unit (`r pf(pitch_trim["net_rate", "Pr(>|t|)"])`), so the null result holds and the sign even reverses. The speech-rate slope remains significant at `r round(pitch_trim["words_per_min", "Estimate"], 3)` (`r pf(pitch_trim["words_per_min", "Pr(>|t|)"])`), and the trimmed model explains `r f1(100 * r2_trim)`% of the variance.
+
+## Loudness finding
+![](outputs/rms_plot.png){fig-alt="Scatter plot of net dictionary sentiment per word and mean RMS amplitude across 50 clips."}
+
+Net dictionary sentiment shows no statistically significant relationship with mean loudness (slope `r round(rc["net_rate", "Estimate"], 3)`, standard error `r round(rc["net_rate", "Std. Error"], 3)`, `r pf(rc["net_rate", "Pr(>|t|)"])`). Speech rate is also not statistically significant (`r pf(rc["words_per_min", "Pr(>|t|)"])`), and the model explains `r f1(100 * summary(rms_model)$r.squared)`% of the variance in loudness. Excluding the three high-pitch clips yields a similar null result for sentiment (slope `r round(rms_trim["net_rate", "Estimate"], 3)`, `r pf(rms_trim["net_rate", "Pr(>|t|)"])`).
+
+:::
+
+::: {.column-three}
+## Check the original texts
+**A negative example (`r neg$clip_id`, net rate `r sgn(neg$net_rate)`, pitch `r f1(neg$pitch_median_hz)` Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject comes with a typical pitch (`r f1(neg$pitch_median_hz)` Hz, about the sample median of `r pitch_med` Hz), so this clip does not show a pitch drop.
+
+**Words that produce the score:** `r neg_words`.
+
+```{r}
+#| echo: false
+#| output: asis
+cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="data/clips/%s.wav" type="audio/wav"></audio>\n```\n', neg$clip_id))
+```
+
+**A positive example (`r pos$clip_id`, net rate `r sgn(pos$net_rate)`, pitch `r f1(pos$pitch_median_hz)` Hz):** In remarks opening an event in Nashville, Obama thanks the speakers and local officials. A large share of the score comes from ceremonial thanks ("thank" alone is 4 of the 10 points), which fits the limit that the dictionary ignores context.
+
+**Words that produce the score:** `r pos_words`.
+
+Whisper also tagged repeated "(applause)," "(laughter)" and "(cheering)." The dictionary does not score those tags, but they add words to the denominator: without them the net rate is `r sgn(pos_notags_rate)` instead of `r sgn(pos$net_rate)`. This clip is also one of the three highest-pitch clips, so its elevated pitch may partly reflect crowd noise.
+
+```{r}
+#| echo: false
+#| output: asis
+cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="data/clips/%s.wav" type="audio/wav"></audio>\n```\n', pos$clip_id))
+```
+
+### Limits
+**Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and bag-of-words scoring ignores context and ceremonial phrasing. Whisper's audience tags (such as "(applause)") are counted as words. The dictionary does not score them, but they inflate word counts, which slightly lowers net sentiment per word and raises words per minute. A fixed 5 to 65 second window keeps excerpt selection consistent across all `r n` speeches.
+
+**Measurement:** The three highest median pitches (`r high_ids`, about `r high_rng` Hz) are far above the sample median and may reflect pitch-tracking errors or ambient noise rather than vocal pitch alone. Acoustic measurements also reflect room acoustics and microphone gain.
+
+**Inference:** These regressions describe observational associations in `r n` clips rather than causal effects.
+
+### Answer to the question
+In the full sample of `r n` standardized speech clips, I find no evidence that word sentiment tracks vocal pitch (`r pf(pc["net_rate", "Pr(>|t|)"])`) or loudness (`r pf(rc["net_rate", "Pr(>|t|)"])`) once speaking pace is controlled for, and the null result is unchanged when the three highest-pitch clips are dropped. The one consistent finding is that speech rate predicts vocal pitch (`r pf(pc["words_per_min", "Pr(>|t|)"])`), with faster delivery tracking lower median pitch.
+
+:::
+
+:::
+
+::: {.hero}
+## Speech rate, not sentiment, predicts pitch
+Across `r n` clips, words per minute is a statistically significant predictor of median pitch (`r pf(pc["words_per_min", "Pr(>|t|)"])`), whereas net dictionary sentiment is not (`r pf(pc["net_rate", "Pr(>|t|)"])`).
+
+![](outputs/pitch_pace_plot.png){fig-alt="Scatter plot of words per minute and median pitch in Hz across 50 clips."}
+
+Median vocal pitch (Hz) by speech rate (words per minute) across `r n` clips.
+
+:::
+
+::: {.support}
+## Supporting results
+
+::: {.support-grid}
+
+::: {.cell-item}
+![](outputs/rms_pace_plot.png){fig-alt="Scatter plot of words per minute and mean RMS amplitude across 50 clips."}
+
+Speech rate and loudness show no significant relationship (`r pf(rc["words_per_min", "Pr(>|t|)"])`).
+
+:::
+
+::: {.cell-item}
+![](outputs/pause_pitch_plot.png){fig-alt="Scatter plot of pause percentage and median pitch in Hz across 50 clips."}
+
+Pause percentage averages `r f1(mean(research_data$pause_pct))`% across clips, ranging from `r f1(min(research_data$pause_pct))`% to `r f1(max(research_data$pause_pct))`%.
+
+:::
+
+::: {.cell-item}
+![](outputs/coverage_sentiment_plot.png){fig-alt="Scatter plot of dictionary coverage and net sentiment per word across 50 clips."}
+
+Dictionary coverage averages `r cov_mean`% per clip. Net sentiment and coverage rise together partly by construction: more matched words allow a larger net score.
+
+:::
+
+:::
+
+::: {.small-source}
+**Sources:** `r n` audio recordings sampled from the Michigan State University Libraries, G. Robert Vincent Voice Library (U.S. Presidential Audio Recordings collection; data/sources.csv). Transcribed with audio.whisper (tiny.en), and scored with Hu and Liu's (2004) Bing-Liu sentiment dictionary.
+
+:::
+
+:::
+
+:::
