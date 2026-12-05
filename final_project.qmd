@@ -14,6 +14,7 @@ format:
 #| label: setup
 #| include: false
 library(dplyr)
+library(tidytext)
 
 if (!file.exists("outputs/research_data.csv")) {
   stop("Cannot find outputs/research_data.csv. Working directory is: ", getwd())
@@ -32,17 +33,11 @@ if (any(!file.exists(pngs))) {
   stop("Missing figures: ", paste(pngs[!file.exists(pngs)], collapse = ", "))
 }
 
-# Create the 15-second preview files if they are missing (same as FP-10 in the script)
-library(tuneR)
+# The audio players use the full 60-second clips, so make sure they exist
 for (id in c(neg$clip_id, pos$clip_id)) {
-  out <- paste0("outputs/listen_", id, ".wav")
-  if (!file.exists(out)) {
-    src <- paste0("data/clips/", id, ".wav")
-    if (!file.exists(src)) {
-      stop("Cannot find source clip ", src, ". Working directory is: ", getwd())
-    }
-    writeWave(extractWave(readWave(src), from = 0, to = 15, xunit = "time"),
-              out, extensible = FALSE)
+  src <- paste0("data/clips/", id, ".wav")
+  if (!file.exists(src)) {
+    stop("Cannot find source clip ", src, ". Working directory is: ", getwd())
   }
 }
 
@@ -67,6 +62,32 @@ cov_mean <- f1(100 * mean(research_data$coverage))
 high_ids <- paste0(paste(highest$clip_id[1:2], collapse = ", "), ", and ", highest$clip_id[3])
 high_rng <- paste(round(min(highest$pitch_median_hz)), round(max(highest$pitch_median_hz)), sep = " to ")
 pitch_med <- round(median(research_data$pitch_median_hz))
+
+# Dictionary words that produce each example clip's score
+dictionary <- read.csv("data/bing_liu_dictionary.csv")
+score_words <- function(id) {
+  research_data |>
+    filter(clip_id == id) |>
+    unnest_tokens(word, transcript) |>
+    inner_join(dictionary, by = "word") |>
+    count(word, value, sort = TRUE)
+}
+fmt_words <- function(df, top = 12) {
+  df <- head(df, top)
+  paste0(df$word, " (", ifelse(df$value > 0, "+1", "\u22121"), ")",
+         ifelse(df$n > 1, paste0(" \u00d7", df$n), ""), collapse = ", ")
+}
+neg_words <- fmt_words(score_words(neg$clip_id))
+pos_words <- fmt_words(score_words(pos$clip_id))
+
+# Positive clip's net rate with Whisper's audience tags removed
+pos_notags <- research_data |>
+  filter(clip_id == pos$clip_id) |>
+  mutate(text = gsub("\\((applause|laughter|cheering)\\)", " ", transcript)) |>
+  unnest_tokens(word, text) |>
+  left_join(dictionary, by = "word") |>
+  summarise(net = sum(value, na.rm = TRUE), words = n())
+pos_notags_rate <- pos_notags$net / pos_notags$words
 ```
 
 <style>
@@ -91,7 +112,7 @@ audio { width: 100%; margin: 8px 0 18px 0; display: block; }
 .support h2 { font-size: 28px; color: #c92a3d; margin-top: 0; }
 .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
 .small-source { margin-top: 26px; font-size: 17px; border-top: 1px solid #ddd9d0; padding-top: 16px; }
-@media(max-width: 700px)) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
+@media(max-width: 700px) { .poster { display: block; } .poster > div { margin-bottom: 28px; } .support-grid { display: block; } h1.title { font-size: 36px; } body { padding: 20px; } }
 code, span { color: inherit !important; background: transparent !important; font-family: inherit !important; font-size: inherit !important; padding: 0 !important; }
 
 /* Layout fixes: stop Quarto's page grid from squeezing the poster into one narrow column */
@@ -144,24 +165,30 @@ Net dictionary sentiment shows no statistically significant relationship with me
 
 ::: {.column-three}
 ## Check the original texts
-**A negative example (`r neg$clip_id`, net rate `r sgn(neg$net_rate)`, pitch `r f1(neg$pitch_median_hz)` Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject matches a lower, measured vocal pitch.
+**A negative example (`r neg$clip_id`, net rate `r sgn(neg$net_rate)`, pitch `r f1(neg$pitch_median_hz)` Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats," "rejected" and "sanctions." The serious subject comes with a typical pitch (`r f1(neg$pitch_median_hz)` Hz, about the sample median of `r pitch_med` Hz), so this clip does not show a pitch drop.
+
+**Words that produce the score:** `r neg_words`.
 
 ```{r}
 #| echo: false
 #| output: asis
-cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="outputs/listen_%s.wav" type="audio/wav"></audio>\n```\n', neg$clip_id))
+cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="data/clips/%s.wav" type="audio/wav"></audio>\n```\n', neg$clip_id))
 ```
 
-**A positive example (`r pos$clip_id`, net rate `r sgn(pos$net_rate)`, pitch `r f1(pos$pitch_median_hz)` Hz):** In remarks opening an event in Nashville, Obama thanks the speakers and local officials with warm, ceremonial language ("thank," "good," "great," "outstanding"). Whisper also tagged repeated "(applause)" and "(laughter)" in the transcript, which the dictionary can score as words. This clip is also one of the three highest-pitch clips, so its elevated pitch may partly reflect crowd noise.
+**A positive example (`r pos$clip_id`, net rate `r sgn(pos$net_rate)`, pitch `r f1(pos$pitch_median_hz)` Hz):** In remarks opening an event in Nashville, Obama thanks the speakers and local officials. A large share of the score comes from ceremonial thanks ("thank" alone is 4 of the 10 points), which fits the limit that the dictionary ignores context.
+
+**Words that produce the score:** `r pos_words`.
+
+Whisper also tagged repeated "(applause)," "(laughter)" and "(cheering)." The dictionary does not score those tags, but they add words to the denominator: without them the net rate is `r sgn(pos_notags_rate)` instead of `r sgn(pos$net_rate)`. This clip is also one of the three highest-pitch clips, so its elevated pitch may partly reflect crowd noise.
 
 ```{r}
 #| echo: false
 #| output: asis
-cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="outputs/listen_%s.wav" type="audio/wav"></audio>\n```\n', pos$clip_id))
+cat(sprintf('```{=html}\n<audio controls preload="metadata"><source src="data/clips/%s.wav" type="audio/wav"></audio>\n```\n', pos$clip_id))
 ```
 
 ### Limits
-**Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and bag-of-words scoring ignores context and ceremonial phrasing. Whisper's audience tags (such as "(applause)") are counted as words, which inflates word counts and can add to sentiment scores. A fixed 5 to 65 second window keeps excerpt selection consistent across all `r n` speeches.
+**Dictionary and windowing:** Only `r cov_mean`% of words match the Bing-Liu dictionary, and bag-of-words scoring ignores context and ceremonial phrasing. Whisper's audience tags (such as "(applause)") are counted as words. The dictionary does not score them, but they inflate word counts, which slightly lowers net sentiment per word and raises words per minute. A fixed 5 to 65 second window keeps excerpt selection consistent across all `r n` speeches.
 
 **Measurement:** The three highest median pitches (`r high_ids`, about `r high_rng` Hz) are far above the sample median and may reflect pitch-tracking errors or ambient noise rather than vocal pitch alone. Acoustic measurements also reflect room acoustics and microphone gain.
 
