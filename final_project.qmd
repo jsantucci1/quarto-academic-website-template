@@ -167,7 +167,7 @@ Net dictionary sentiment shows no statistically significant relationship with me
 ## Check the original texts
 **A negative example (`r neg$clip_id`, net rate `r sgn(neg$net_rate)`, pitch `r f1(neg$pitch_median_hz)` Hz):** This clip comes from Obama's statement on Russia's annexation of Crimea, using negative words like "illegal," "illegitimate," "dangerous," "threats" and "rejected." The serious subject comes with a typical pitch (`r f1(neg$pitch_median_hz)` Hz, about the sample median of `r pitch_med` Hz), so this clip does not show a pitch drop.
 
-**Words that produce the score:** `r neg_words`. Both positive points ("well" ×2) come from the phrase "as well," a false positive the dictionary cannot recognize, and "sanctions" is not scored at all.
+**Words that produce the score:** `r neg_words`. Both positive points ("well" ×2) come from the phrase "as well," a false positive the dictionary cannot recognize.
 
 ```{r}
 #| echo: false
